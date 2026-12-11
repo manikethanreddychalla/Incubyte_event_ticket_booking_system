@@ -108,8 +108,8 @@ describe('dashboard search', () => {
 
   it.each([
     ['a field error', 'minPrice: must be a non-negative amount with at most 2 decimal places', /min price/i, 'must be a non-negative amount with at most 2 decimal places'],
-    ['a cross-field rule', 'minPrice must not exceed maxPrice', /min price/i, 'minPrice must not exceed maxPrice'],
-    ['a date rule', 'from must not be after to', /^from$/i, 'from must not be after to'],
+    ['a cross-field rule', 'minPrice must not exceed maxPrice', /min price/i, "Min price can't be more than max price"],
+    ['a date rule', 'from must not be after to', /^from$/i, "From date can't be after to date"],
   ])('shows the API 400 message next to the right field for %s', async (_case, apiMessage, label, shown) => {
     server.use(
       http.get(`${API}/api/events`, () => HttpResponse.json({ events: [] })),
