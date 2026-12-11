@@ -35,4 +35,25 @@ describe('booking from an event card', () => {
 
     expect(card.getByRole('button', { name: /booking closed/i })).toBeDisabled();
   });
+
+
+  it('books the chosen number of tickets, confirms it, and updates seats left', async () => {
+    const event = anEvent({ id: 'e-rock', price: 1500, seatsAvailable: 12 });
+    server.use(
+      http.post(`${API}/api/events/e-rock/book`, async ({ request }) => {
+        expect(await request.json()).toEqual({ tickets: 2 });
+        return HttpResponse.json(
+          { booking: { id: 'b1', eventId: 'e-rock', userId: asha.id, tickets: 2, totalPrice: 3000, status: 'CONFIRMED', bookedAt: '2026-12-11T10:00:00.000Z', cancelledAt: null } },
+          { status: 201 },
+        );
+      }),
+    );
+    const { user, card } = await showCard(event);
+
+    await user.selectOptions(card.getByLabelText(/tickets/i), '2');
+    await user.click(card.getByRole('button', { name: /^book$/i }));
+
+    expect(await card.findByRole('status')).toHaveTextContent('Booked 2 tickets for ₹3,000.00');
+    expect(card.getByText('10 seats left')).toBeInTheDocument();
+  });
 });
