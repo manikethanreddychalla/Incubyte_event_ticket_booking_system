@@ -25,6 +25,7 @@ describe('route guards', () => {
 
   it('lets admins into admin pages', async () => {
     storeSession(admin);
+    noEvents();
 
     renderApp('/admin');
 
@@ -33,6 +34,7 @@ describe('route guards', () => {
 
   it('returns to the page you asked for after logging in', async () => {
     server.use(http.post(`${API}/api/auth/login`, () => HttpResponse.json({ token: 'tok', user: admin })));
+    noEvents();
     const { user } = renderApp('/admin');
 
     await user.type(await screen.findByLabelText(/email/i), 'admin@example.com');
