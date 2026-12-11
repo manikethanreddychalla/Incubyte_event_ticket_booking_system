@@ -20,3 +20,7 @@ export type BookingDto = {
   bookedAt: string;
   cancelledAt: string | null;
 };
+
+export type MyBookingDto = BookingDto & {
+  event: Pick<EventDto, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt'>;
+};
