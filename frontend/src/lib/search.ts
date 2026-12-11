@@ -1,16 +1,23 @@
+import { endOfLocalDay, startOfLocalDay } from './dates';
+
 /** Dashboard filters as the form holds them (all strings, '' meaning "not set"). */
 export type Filters = {
   name: string;
   venue: string;
   category: string;
+  /** yyyy-mm-dd from a date input, in local time. */
+  from: string;
+  to: string;
 };
 
-export const emptyFilters: Filters = { name: '', venue: '', category: '' };
+export const emptyFilters: Filters = { name: '', venue: '', category: '', from: '', to: '' };
 
 /** The API query for these filters; empty when nothing is set. */
 export function toSearchParams(filters: Filters): URLSearchParams {
   const params = new URLSearchParams();
   const text = { name: filters.name, venue: filters.venue, category: filters.category };
   for (const [key, value] of Object.entries(text)) if (value.trim()) params.set(key, value.trim());
+  if (filters.from) params.set('from', startOfLocalDay(filters.from));
+  if (filters.to) params.set('to', endOfLocalDay(filters.to));
   return params;
 }

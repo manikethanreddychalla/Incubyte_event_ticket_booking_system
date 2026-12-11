@@ -23,6 +23,8 @@ export function SearchFilters({ filters, onChange }: Props) {
           onChange={set('category')}
           options={[{ value: '', label: 'All categories' }, ...categoryOptions]}
         />
+        <TextField label="From" type="date" value={filters.from} onChange={set('from')} />
+        <TextField label="To" type="date" value={filters.to} onChange={set('to')} />
       </div>
     </form>
   );
