@@ -36,8 +36,21 @@ export function useUpcomingEvents(query = '') {
     setState((s) => (s.status === 'ready' ? { ...s, events: s.events.map((e) => (e.id === id ? { ...e, ...change } : e)) } : s));
   }, []);
 
+  /** Adds or replaces an event, keeping the list in start-time order. */
+  const upsertEvent = useCallback((event: EventDto) => {
+    setState((s) => {
+      if (s.status !== 'ready') return s;
+      const others = s.events.filter((e) => e.id !== event.id);
+      return { ...s, events: [...others, event].sort((a, b) => a.startsAt.localeCompare(b.startsAt)) };
+    });
+  }, []);
+
+  const removeEvent = useCallback((id: string) => {
+    setState((s) => (s.status === 'ready' ? { ...s, events: s.events.filter((e) => e.id !== id) } : s));
+  }, []);
+
   /** Refetches without the loading state, so cards (and their messages) stay on screen. */
   const refresh = useCallback(() => load({ silent: true }), [load]);
 
-  return { state, reload: () => load(), refresh, updateEvent };
+  return { state, reload: () => load(), refresh, updateEvent, upsertEvent, removeEvent };
 }

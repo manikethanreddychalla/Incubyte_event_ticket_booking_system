@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { AdminEventsTable } from '../components/AdminEventsTable';
 import { EventFormDialog } from '../components/EventFormDialog';
+import { useAdminEvents } from '../hooks/useAdminEvents';
 import { useUpcomingEvents } from '../hooks/useUpcomingEvents';
+import { toEventPayload, type EventFormValues } from '../lib/eventForm';
 
 export function AdminPage() {
-  const { state, reload } = useUpcomingEvents();
+  const { state, reload, upsertEvent } = useUpcomingEvents();
+  const admin = useAdminEvents();
   const noop = () => undefined;
   const [creating, setCreating] = useState(false);
+
+  async function create(values: EventFormValues) {
+    upsertEvent(await admin.create(toEventPayload(values, { withSeats: true })));
+    setCreating(false);
+  }
 
   return (
     <section>
@@ -39,7 +47,7 @@ export function AdminPage() {
       {state.status === 'ready' && state.events.length > 0 && (
         <AdminEventsTable events={state.events} onEdit={noop} onAddSeats={noop} onDelete={noop} />
       )}
-      {creating && <EventFormDialog mode="create" onClose={() => setCreating(false)} onSubmit={async () => undefined} />}
+      {creating && <EventFormDialog mode="create" onClose={() => setCreating(false)} onSubmit={create} />}
     </section>
   );
 }
