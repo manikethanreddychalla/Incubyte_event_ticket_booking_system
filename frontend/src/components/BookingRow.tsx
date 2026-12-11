@@ -30,6 +30,14 @@ export function BookingRow({ booking, onChange }: Props) {
       const updated = await cancelBooking(booking.id);
       onChange?.({ status: updated.status, cancelledAt: updated.cancelledAt });
       setNotice({ kind: 'success', message: 'Booking cancelled. Your seats are back on sale.' });
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === 'ALREADY_CANCELLED') {
+        onChange?.({ status: 'CANCELLED' });
+        setNotice({ kind: 'error', message: 'This booking was already cancelled, so nothing changed.' });
+      } else {
+        setNotice({ kind: 'error', message: (err as Error).message ?? 'Could not cancel. Please try again.' });
+      }
     } finally {
       setBusy(false);
       setConfirming(false);
