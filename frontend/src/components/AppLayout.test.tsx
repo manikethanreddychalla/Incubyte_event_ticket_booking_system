@@ -5,7 +5,12 @@ import { API, server } from '../test/server';
 import { renderApp } from '../test/renderApp';
 
 describe('navbar', () => {
-  beforeEach(() => server.use(http.get(`${API}/api/events`, () => HttpResponse.json({ events: [] }))));
+  beforeEach(() =>
+    server.use(
+      http.get(`${API}/api/events`, () => HttpResponse.json({ events: [] })),
+      http.get(`${API}/api/bookings/me`, () => HttpResponse.json({ bookings: [] })),
+    ),
+  );
 
   it('shows a user their name and links to Dashboard and My Bookings, without admin links', async () => {
     storeSession(asha);
@@ -40,5 +45,24 @@ describe('navbar', () => {
 
     expect(await screen.findByRole('heading', { name: /log in/i })).toBeInTheDocument();
     expect(localStorage.getItem('eventBooking.session')).toBeNull();
+  });
+
+
+  it('collapses the links behind a menu button on small screens', async () => {
+    storeSession(asha);
+    const { user } = renderApp('/');
+    const toggle = await screen.findByRole('button', { name: /menu/i });
+    const nav = screen.getByRole('navigation', { name: /main/i });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', nav.id);
+    expect(nav).toHaveClass('hidden');
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(nav).not.toHaveClass('hidden');
+
+    await user.click(within(nav).getByRole('link', { name: 'My Bookings' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 });
