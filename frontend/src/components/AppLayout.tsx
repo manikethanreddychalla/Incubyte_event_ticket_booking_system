@@ -14,9 +14,12 @@ export function AppLayout() {
           <Link to="/" className="mr-auto text-lg font-bold text-indigo-600">
             Event Tickets
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav aria-label="Main" className="flex items-center gap-1">
             <NavLink to="/" end className={navClass}>
-              Events
+              Dashboard
+            </NavLink>
+            <NavLink to="/bookings" className={navClass}>
+              My Bookings
             </NavLink>
             {isAdmin && (
               <NavLink to="/admin" className={navClass}>
