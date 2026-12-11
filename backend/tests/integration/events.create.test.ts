@@ -3,6 +3,7 @@ import { app, createApp } from '../../src/app';
 import { bearerFor } from '../helpers/auth';
 import { fixedClock } from '../helpers/clock';
 import { disconnectDb, resetDb } from '../helpers/db';
+import { resetDbWithKnownUsers } from '../helpers/factories';
 
 const validEvent = {
   code: 'ROCK-2027',
@@ -17,7 +18,7 @@ const validEvent = {
 const adminAuth = () => bearerFor('admin-1', 'ADMIN');
 
 describe('POST /api/events', () => {
-  beforeEach(resetDb);
+  beforeEach(resetDbWithKnownUsers);
   afterAll(disconnectDb);
 
   it('lets an admin create an event and responds 201 with it', async () => {

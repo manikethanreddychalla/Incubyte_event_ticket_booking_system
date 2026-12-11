@@ -1,16 +1,20 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../src/lib/prisma';
+import { resetDb } from './db';
 
 export const DEFAULT_PASSWORD = 'sup3rsecret';
 
 let sequence = 0;
 
 /** Inserts a user directly, bypassing the API, for tests that need one to exist. */
-export async function createUser(overrides: { email?: string; role?: 'USER' | 'ADMIN'; password?: string } = {}) {
+export async function createUser(
+  overrides: { id?: string; email?: string; role?: 'USER' | 'ADMIN'; password?: string } = {},
+) {
   sequence += 1;
   const password = overrides.password ?? DEFAULT_PASSWORD;
   return prisma.user.create({
     data: {
+      ...(overrides.id && { id: overrides.id }),
       name: `Test User ${sequence}`,
       email: overrides.email ?? `user${sequence}@example.com`,
       role: overrides.role ?? 'USER',
@@ -64,4 +68,16 @@ export async function createBooking(
       bookedAt: data.bookedAt ?? new Date('2027-01-01T00:00:00.000Z'),
     },
   });
+}
+
+/** The fixed accounts behind bearerFor('admin-1', 'ADMIN') and bearerFor('user-1', 'USER'). */
+export async function createKnownUsers(): Promise<void> {
+  await createUser({ id: 'admin-1', role: 'ADMIN' });
+  await createUser({ id: 'user-1', role: 'USER' });
+}
+
+/** Clean database plus the fixed accounts, for suites that sign tokens for those ids. */
+export async function resetDbWithKnownUsers(): Promise<void> {
+  await resetDb();
+  await createKnownUsers();
 }

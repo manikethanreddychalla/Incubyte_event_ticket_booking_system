@@ -3,12 +3,12 @@ import { app, createApp } from '../../src/app';
 import { bearerFor } from '../helpers/auth';
 import { fixedClock } from '../helpers/clock';
 import { disconnectDb, resetDb } from '../helpers/db';
-import { createEvent } from '../helpers/factories';
+import { createEvent, resetDbWithKnownUsers } from '../helpers/factories';
 
 const adminAuth = () => bearerFor('admin-1', 'ADMIN');
 
 describe('PUT /api/events/:id', () => {
-  beforeEach(resetDb);
+  beforeEach(resetDbWithKnownUsers);
   afterAll(disconnectDb);
 
   it('applies a partial update and leaves other fields untouched', async () => {

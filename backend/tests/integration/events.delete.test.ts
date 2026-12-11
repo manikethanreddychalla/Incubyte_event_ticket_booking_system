@@ -3,12 +3,12 @@ import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
 import { bearerFor } from '../helpers/auth';
 import { disconnectDb, resetDb } from '../helpers/db';
-import { createBooking, createEvent, createUser } from '../helpers/factories';
+import { createBooking, createEvent, createUser, resetDbWithKnownUsers } from '../helpers/factories';
 
 const adminAuth = () => bearerFor('admin-1', 'ADMIN');
 
 describe('DELETE /api/events/:id', () => {
-  beforeEach(resetDb);
+  beforeEach(resetDbWithKnownUsers);
   afterAll(disconnectDb);
 
   it('deletes the event and responds 204 with no body', async () => {

@@ -3,14 +3,14 @@ import { createApp } from '../../src/app';
 import { bearerFor } from '../helpers/auth';
 import { fixedClock } from '../helpers/clock';
 import { disconnectDb, resetDb } from '../helpers/db';
-import { createEvent } from '../helpers/factories';
+import { createEvent, resetDbWithKnownUsers } from '../helpers/factories';
 
 const NOW = '2027-06-15T12:00:00.000Z';
 const app = createApp({ clock: fixedClock(NOW) });
 const userAuth = () => bearerFor('user-1', 'USER');
 
 describe('GET /api/events', () => {
-  beforeEach(resetDb);
+  beforeEach(resetDbWithKnownUsers);
   afterAll(disconnectDb);
 
   it('lists upcoming events, soonest first', async () => {
