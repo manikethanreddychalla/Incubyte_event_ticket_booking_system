@@ -27,14 +27,20 @@ export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
 const optionalText = z.string().trim().min(1).optional();
 
+/** A rupee amount from the query string: digits with up to 2 decimals ("" and "abc" are rejected). */
+const priceQuery = z
+  .string()
+  .regex(/^\d+(\.\d{1,2})?$/, 'must be a non-negative amount with at most 2 decimal places')
+  .transform(Number);
+
 export const searchEventsSchema = z.object({
   name: optionalText,
   venue: optionalText,
   category: z.enum(EVENT_CATEGORIES).optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
-  minPrice: z.coerce.number().nonnegative().optional(),
-  maxPrice: z.coerce.number().nonnegative().optional(),
+  minPrice: priceQuery.optional(),
+  maxPrice: priceQuery.optional(),
 })
   .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, 'minPrice must not exceed maxPrice')
   .refine((q) => !q.from || !q.to || new Date(q.from) <= new Date(q.to), 'from must not be after to');
