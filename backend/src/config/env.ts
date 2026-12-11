@@ -1,11 +1,15 @@
 /** Reads required configuration once, failing fast when a secret is missing. */
 function required(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing required environment variable ${name}`);
+  if (!value?.trim()) throw new Error(`Missing required environment variable ${name}`);
   return value;
 }
 
 export const env = {
+  /** Throws on the first missing secret, so a misconfigured server never starts. */
+  assertRequired(): void {
+    required('JWT_SECRET');
+  },
   get jwtSecret(): string {
     return required('JWT_SECRET');
   },

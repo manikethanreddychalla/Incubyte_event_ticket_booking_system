@@ -27,6 +27,7 @@ export type AppOptions = {
 };
 
 export function createApp(options: AppOptions = {}) {
+  env.assertRequired();
   const app = express();
   app.use(cors({ origin: options.corsOrigins ?? env.corsOrigins }));
   app.use(express.json());
