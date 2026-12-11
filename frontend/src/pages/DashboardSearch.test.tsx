@@ -83,4 +83,25 @@ describe('dashboard search', () => {
     expect(queries.at(-1)?.get('minPrice')).toBe('500');
     expect(queries.at(-1)?.get('maxPrice')).toBe('1500.50');
   });
+
+
+  it('lists active filters and clears them all at once', async () => {
+    recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/^name$/i), 'rock');
+    await user.selectOptions(screen.getByLabelText(/^category$/i), 'CONCERT');
+    await screen.findByRole('heading', { name: 'Rock Night' });
+
+    const active = screen.getByRole('list', { name: /active filters/i });
+    expect(active).toHaveTextContent('Name: rock');
+    expect(active).toHaveTextContent('Category: Concert');
+
+    await user.click(screen.getByRole('button', { name: /clear all/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Everything' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue('');
+    expect(screen.queryByRole('list', { name: /active filters/i })).not.toBeInTheDocument();
+  });
 });
