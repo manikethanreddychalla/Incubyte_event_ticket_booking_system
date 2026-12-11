@@ -23,6 +23,15 @@ export function AdminPage() {
       await admin.remove(event.id);
       removeEvent(event.id);
       setNotice({ kind: 'success', message: `${event.name} was deleted.` });
+    } catch (err) {
+      const { code, message } = err as { code?: string; message?: string };
+      setNotice({
+        kind: 'error',
+        message:
+          code === 'EVENT_HAS_BOOKINGS'
+            ? `${event.name} can't be deleted because people hold confirmed bookings for it. They must cancel first.`
+            : (message ?? 'Could not delete the event.'),
+      });
     } finally {
       setBusy(false);
       setDeleting(undefined);
