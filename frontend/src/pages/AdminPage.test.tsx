@@ -57,5 +57,37 @@ describe('Admin page', () => {
       expect(form.getByText('Seats must be a whole number, 0 or more')).toBeInTheDocument();
       expect(form.getByText('Start must be in the future')).toBeInTheDocument();
     });
+
+    it('creates the event with the code upper-cased and the local start time sent with its offset', async () => {
+      let body: unknown;
+      server.use(
+        http.post(`${API}/api/events`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ event: anEvent({ id: 'e-new', code: 'ROCK-9', name: 'Rock Night', seatsAvailable: 100 }) }, { status: 201 });
+        }),
+      );
+      const { user, form } = await openCreateForm();
+
+      await user.type(form.getByLabelText(/code/i), ' rock-9 ');
+      await user.type(form.getByLabelText(/name/i), 'Rock Night');
+      await user.type(form.getByLabelText(/venue/i), 'HITEX');
+      await user.selectOptions(form.getByLabelText(/category/i), 'CONCERT');
+      await user.type(form.getByLabelText(/starts at/i), '2099-02-10T19:00');
+      await user.type(form.getByLabelText(/price/i), '1500.5');
+      await user.type(form.getByLabelText(/seats/i), '100');
+      await user.click(form.getByRole('button', { name: /create event/i }));
+
+      expect(await screen.findByRole('rowheader', { name: 'Rock Night' })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(body).toEqual({
+        code: 'ROCK-9',
+        name: 'Rock Night',
+        venue: 'HITEX',
+        category: 'CONCERT',
+        startsAt: '2099-02-10T19:00:00.000+05:30',
+        price: 1500.5,
+        seatsAvailable: 100,
+      });
+    });
   });
 });

@@ -44,7 +44,7 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
       <form noValidate onSubmit={submit} className="space-y-4">
         <FormAlert message={formError} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Code" value={values.code} onChange={set('code')} error={errors.code} className="block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm uppercase" />
+          <TextField label="Code" value={values.code} onChange={set('code')} error={errors.code} />
           <TextField label="Name" value={values.name} onChange={set('name')} error={errors.name} />
           <TextField label="Venue" value={values.venue} onChange={set('venue')} error={errors.venue} />
           <SelectField
