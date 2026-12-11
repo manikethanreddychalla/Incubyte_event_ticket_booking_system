@@ -2,7 +2,7 @@
 
 Full-stack TDD kata: a REST API (Node + TypeScript + Express + Prisma/SQLite) and a React + Vite + Tailwind SPA.
 
-> Backend complete (auth, events, search, bookings, cancellation). Frontend: auth, protected and admin routes, and the booking dashboard are done; admin event management and My Bookings follow.
+> Backend and frontend complete: auth, search and filters, booking, My Bookings with cancellation, and admin event management.
 
 ## Backend: run locally
 
@@ -52,10 +52,25 @@ npm run test:coverage
 
 Frontend tests render the real app with its providers. MSW fails any request that has no handler, so no test can reach a real network.
 
+## Screenshots
+
+Captured from the running app against the real API (Chromium, Asia/Kolkata).
+
+| | |
+|---|---|
+| ![Dashboard after a booking](docs/screenshots/dashboard-booked.png) | ![Search filters with an API 400 shown under the field](docs/screenshots/dashboard-search-error.png) |
+| ![My Bookings with a cancelled booking](docs/screenshots/my-bookings.png) | ![Cancel confirmation](docs/screenshots/my-bookings-confirm.png) |
+| ![Admin events table](docs/screenshots/admin-events.png) | ![Delete refused: event has bookings](docs/screenshots/admin-delete-refused.png) |
+| ![Duplicate event code under the Code field](docs/screenshots/admin-duplicate-code.png) | ![Register validation](docs/screenshots/register-validation.png) |
+| ![Login on mobile](docs/screenshots/login-mobile.png) | ![Mobile menu open](docs/screenshots/dashboard-mobile-menu.png) |
+
 ## Known gaps
 
 - **Entry points aren't tested:** `backend/src/server.ts` and `backend/prisma/seed.ts`. Seeding was checked by hand: running it twice is idempotent and promotes an existing user.
 - **Some races aren't tested:** a concurrent event-code change on update (it maps to 409, but no test proves it), and add-seats running at the same moment as a booking. Both rely on single atomic statements. Parallel booking and parallel cancel are covered.
+- **Admins only see upcoming events:** the admin table uses `GET /api/events`, which returns upcoming events only, so past events can't be edited from the UI.
+- **Some messages name raw fields:** whole-form rules from search come straight from the API, so they read "minPrice must not exceed maxPrice". They appear under the right field, but the wording uses API names.
+- **The browser logs expected refusals:** Chrome prints every 4xx response (409 sold out, 400 validation, 401 wrong password) as a "Failed to load resource" console line. The app raises no JS errors or warnings.
 - **The frontend trusts the role it stores:** it reads the role from the stored login response. Editing localStorage only changes what the UI shows, because the API checks the role on every request.
 
 ## API so far
