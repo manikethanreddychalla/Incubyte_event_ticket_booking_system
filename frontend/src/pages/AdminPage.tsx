@@ -3,13 +3,20 @@ import { AdminEventsTable } from '../components/AdminEventsTable';
 import { EventFormDialog } from '../components/EventFormDialog';
 import { useAdminEvents } from '../hooks/useAdminEvents';
 import { useUpcomingEvents } from '../hooks/useUpcomingEvents';
-import { toEventPayload, type EventFormValues } from '../lib/eventForm';
+import type { EventDto } from '../api/types';
+import { eventToForm, toEventPayload, type EventFormValues } from '../lib/eventForm';
 
 export function AdminPage() {
   const { state, reload, upsertEvent } = useUpcomingEvents();
   const admin = useAdminEvents();
   const noop = () => undefined;
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<EventDto>();
+
+  async function save(id: string, values: EventFormValues) {
+    upsertEvent(await admin.update(id, toEventPayload(values, { withSeats: false })));
+    setEditing(undefined);
+  }
 
   async function create(values: EventFormValues) {
     upsertEvent(await admin.create(toEventPayload(values, { withSeats: true })));
@@ -45,7 +52,15 @@ export function AdminPage() {
         <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No upcoming events yet.</div>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <AdminEventsTable events={state.events} onEdit={noop} onAddSeats={noop} onDelete={noop} />
+        <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={noop} onDelete={noop} />
+      )}
+      {editing && (
+        <EventFormDialog
+          mode="edit"
+          initial={eventToForm(editing)}
+          onClose={() => setEditing(undefined)}
+          onSubmit={(values) => save(editing.id, values)}
+        />
       )}
       {creating && <EventFormDialog mode="create" onClose={() => setCreating(false)} onSubmit={create} />}
     </section>
