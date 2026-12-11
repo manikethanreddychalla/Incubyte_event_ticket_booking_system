@@ -5,10 +5,12 @@ import { TextField } from './TextField';
 
 type Props = {
   filters: Filters;
+  /** Messages from the API, shown under the matching field. */
+  errors?: Partial<Record<keyof Filters, string>>;
   onChange: (filters: Filters) => void;
 };
 
-export function SearchFilters({ filters, onChange }: Props) {
+export function SearchFilters({ filters, errors = {}, onChange }: Props) {
   const set = (field: keyof Filters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...filters, [field]: e.target.value });
 
@@ -17,18 +19,18 @@ export function SearchFilters({ filters, onChange }: Props) {
   return (
     <form role="search" aria-label="Filter events" onSubmit={(e) => e.preventDefault()} className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} />
-        <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} />
+        <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} error={errors.name} />
+        <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} error={errors.venue} />
         <SelectField
           label="Category"
           value={filters.category}
-          onChange={set('category')}
+          onChange={set('category')} error={errors.category}
           options={[{ value: '', label: 'All categories' }, ...categoryOptions]}
         />
-        <TextField label="From" type="date" value={filters.from} onChange={set('from')} />
-        <TextField label="To" type="date" value={filters.to} onChange={set('to')} />
-        <TextField label="Min price (₹)" inputMode="decimal" placeholder="0" value={filters.minPrice} onChange={set('minPrice')} />
-        <TextField label="Max price (₹)" inputMode="decimal" placeholder="Any" value={filters.maxPrice} onChange={set('maxPrice')} />
+        <TextField label="From" type="date" value={filters.from} onChange={set('from')} error={errors.from} />
+        <TextField label="To" type="date" value={filters.to} onChange={set('to')} error={errors.to} />
+        <TextField label="Min price (₹)" inputMode="decimal" placeholder="0" value={filters.minPrice} onChange={set('minPrice')} error={errors.minPrice} />
+        <TextField label="Max price (₹)" inputMode="decimal" placeholder="Any" value={filters.maxPrice} onChange={set('maxPrice')} error={errors.maxPrice} />
       </div>
       {active.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">

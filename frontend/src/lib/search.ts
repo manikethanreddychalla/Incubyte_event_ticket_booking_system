@@ -14,6 +14,8 @@ export type Filters = {
   maxPrice: string;
 };
 
+export const FILTER_FIELDS = ['name', 'venue', 'category', 'from', 'to', 'minPrice', 'maxPrice'] as const;
+
 export const emptyFilters: Filters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 
 /** The API query for these filters; empty when nothing is set. */

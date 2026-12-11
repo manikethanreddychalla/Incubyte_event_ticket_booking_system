@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 
 type State =
   | { status: 'loading' }
-  | { status: 'error'; message: string }
+  | { status: 'error'; code: string; message: string }
   | { status: 'ready'; events: EventDto[] };
 
 /** Loads upcoming events (GET /api/events, or /api/events/search when filtered); `updateEvent` lets a card reflect a booking without refetching. */
@@ -20,7 +20,11 @@ export function useUpcomingEvents(query = '') {
       const { events } = await api.get<{ events: EventDto[] }>(path);
       setState({ status: 'ready', events });
     } catch (err) {
-      setState({ status: 'error', message: err instanceof ApiError ? err.message : 'Could not load events' });
+      setState(
+        err instanceof ApiError
+          ? { status: 'error', code: err.code, message: err.message }
+          : { status: 'error', code: 'UNKNOWN', message: 'Could not load events' },
+      );
     }
   }, [api, query]);
 
