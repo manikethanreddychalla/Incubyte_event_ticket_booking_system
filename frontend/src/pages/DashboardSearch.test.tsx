@@ -1,0 +1,34 @@
+import { screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { anEvent, asha, storeSession } from '../test/fixtures';
+import { API, server } from '../test/server';
+import { renderApp } from '../test/renderApp';
+
+/** Records every search query and answers with the given events. */
+function recordSearches(events = [anEvent({ name: 'Rock Night' })]) {
+  const queries: URLSearchParams[] = [];
+  server.use(
+    http.get(`${API}/api/events`, () => HttpResponse.json({ events: [anEvent({ name: 'Everything' })] })),
+    http.get(`${API}/api/events/search`, ({ request }) => {
+      queries.push(new URL(request.url).searchParams);
+      return HttpResponse.json({ events });
+    }),
+  );
+  return queries;
+}
+
+describe('dashboard search', () => {
+  beforeEach(() => storeSession(asha));
+
+  it('debounces the name box into a single search', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/^name$/i), 'rock');
+
+    expect(await screen.findByRole('heading', { name: 'Rock Night' })).toBeInTheDocument();
+    expect(queries).toHaveLength(1);
+    expect(queries[0].get('name')).toBe('rock');
+  });
+});
