@@ -2,7 +2,12 @@ import type { MyBookingDto } from '../api/types';
 import { formatDateTime, formatPrice } from '../lib/format';
 import { StatusBadge } from './StatusBadge';
 
+/** Mirrors the API: only a confirmed booking for an event that hasn't started can be cancelled. */
+export const isCancellable = (booking: MyBookingDto, now = new Date()) =>
+  booking.status === 'CONFIRMED' && new Date(booking.event.startsAt) > now;
+
 export function BookingRow({ booking }: { booking: MyBookingDto }) {
+  const started = new Date(booking.event.startsAt) <= new Date();
   return (
     <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -30,6 +35,20 @@ export function BookingRow({ booking }: { booking: MyBookingDto }) {
           <dd className="font-medium">{`Booked ${formatDateTime(booking.bookedAt)}`}</dd>
         </div>
       </dl>
+      {booking.status === 'CONFIRMED' && (
+        <div className="mt-4 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          {isCancellable(booking) ? (
+            <button
+              type="button"
+              className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50"
+            >
+              Cancel booking
+            </button>
+          ) : (
+            started && <p className="text-sm text-slate-500">The event has started, so this booking can no longer be cancelled.</p>
+          )}
+        </div>
+      )}
     </article>
   );
 }
