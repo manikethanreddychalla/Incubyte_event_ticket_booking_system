@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { admin, anEvent, storeSession } from '../test/fixtures';
 import { API, server } from '../test/server';
@@ -88,6 +88,26 @@ describe('Admin page', () => {
         price: 1500.5,
         seatsAvailable: 100,
       });
+    });
+
+    it.each([
+      ['EVENT_CODE_TAKEN', 409, 'An event with that code already exists', /code/i, 'An event with that code already exists'],
+      ['VALIDATION_ERROR', 400, 'startsAt: Event must start in the future', /starts at/i, 'Event must start in the future'],
+    ])('shows a %s refusal under the matching field and keeps the form open', async (code, status, message, label, shown) => {
+      server.use(http.post(`${API}/api/events`, () => HttpResponse.json({ error: { code, message } }, { status })));
+      const { user, form } = await openCreateForm();
+
+      await user.type(form.getByLabelText(/code/i), 'rock-1');
+      await user.type(form.getByLabelText(/name/i), 'Rock Night');
+      await user.type(form.getByLabelText(/venue/i), 'HITEX');
+      await user.selectOptions(form.getByLabelText(/category/i), 'CONCERT');
+      await user.type(form.getByLabelText(/starts at/i), '2099-02-10T19:00');
+      await user.type(form.getByLabelText(/price/i), '100');
+      await user.type(form.getByLabelText(/seats/i), '10');
+      await user.click(form.getByRole('button', { name: /create event/i }));
+
+      await waitFor(() => expect(form.getByLabelText(label)).toHaveAccessibleDescription(shown));
+      expect(screen.getByRole('dialog', { name: /new event/i })).toBeInTheDocument();
     });
   });
 });
