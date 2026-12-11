@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { BookingRow } from '../components/BookingRow';
 import { useMyBookings } from '../hooks/useMyBookings';
 
@@ -19,7 +20,15 @@ export function MyBookingsPage() {
           </button>
         </div>
       )}
-      {state.status === 'ready' && (
+      {state.status === 'ready' && state.bookings.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+          <p>You haven't booked anything yet.</p>
+          <Link to="/" className="mt-3 inline-block font-semibold text-indigo-600 hover:underline">
+            Browse events
+          </Link>
+        </div>
+      )}
+      {state.status === 'ready' && state.bookings.length > 0 && (
         <div className="space-y-4">
           {state.bookings.map((booking) => (
             <BookingRow key={booking.id} booking={booking} />
