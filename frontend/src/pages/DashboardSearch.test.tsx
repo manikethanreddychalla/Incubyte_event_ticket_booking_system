@@ -31,4 +31,16 @@ describe('dashboard search', () => {
     expect(queries).toHaveLength(1);
     expect(queries[0].get('name')).toBe('rock');
   });
+
+
+  it('filters by venue', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/^venue$/i), 'HITEX');
+
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    expect(queries.at(-1)?.get('venue')).toBe('HITEX');
+  });
 });
