@@ -142,7 +142,7 @@ describe('My Bookings page', () => {
     }));
     const { user } = renderApp('/bookings');
     expect(await screen.findByText('Unable to load bookings')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /retry/i }));
+    await user.click(screen.getByRole('button', { name: /try again/i }));
     expect(await screen.findByRole('heading', { name: 'Recovered Show' })).toBeInTheDocument();
     expect(attempts).toBe(2);
   });
