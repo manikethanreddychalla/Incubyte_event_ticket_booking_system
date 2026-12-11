@@ -169,4 +169,23 @@ describe('Admin page', () => {
     expect(deleted).toBe(true);
     expect(screen.getByRole('status')).toHaveTextContent('Rock Night was deleted.');
   });
+
+
+  it('explains EVENT_HAS_BOOKINGS and keeps the event', async () => {
+    serveEvents([anEvent({ id: 'e-rock', name: 'Rock Night' })]);
+    server.use(
+      http.delete(`${API}/api/events/e-rock`, () =>
+        HttpResponse.json({ error: { code: 'EVENT_HAS_BOOKINGS', message: 'Event has confirmed bookings' } }, { status: 409 }),
+      ),
+    );
+    const { user } = renderApp('/admin');
+
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /delete/i }));
+    await user.click(screen.getByRole('button', { name: /yes, delete/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Rock Night can't be deleted because people hold confirmed bookings for it. They must cancel first.",
+    );
+    expect(screen.getByRole('rowheader', { name: 'Rock Night' })).toBeInTheDocument();
+  });
 });
