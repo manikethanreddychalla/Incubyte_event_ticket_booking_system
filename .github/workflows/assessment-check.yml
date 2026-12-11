@@ -1,0 +1,56 @@
+name: Assessment verification
+
+on:
+  push:
+    branches: [final-assessment-polish]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-clone-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fresh clone into a temporary folder
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p /tmp/assessment-fresh
+          git clone "https://github.com/$GH_REPO.git" /tmp/assessment-fresh/project
+          cd /tmp/assessment-fresh/project
+          git checkout "$GH_SHA"
+          echo "Fresh-clone checkout: $(git rev-parse HEAD)"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install, migrate, seed, build and test backend with coverage
+        working-directory: /tmp/assessment-fresh/project/backend
+        run: |
+          cp .env.example .env
+          sed -i 's/JWT_SECRET="change-me"/JWT_SECRET="ci-test-secret"/' .env
+          sed -i 's/ADMIN_PASSWORD="change-me-please"/ADMIN_PASSWORD="ci-admin-password"/' .env
+          npm ci
+          npx prisma migrate dev
+          npm run db:seed
+          npm run db:seed
+          npm run build
+          npm run test:coverage 2>&1 | tee /tmp/backend-coverage.log
+      - name: Install, build and test frontend with coverage
+        working-directory: /tmp/assessment-fresh/project/frontend
+        run: |
+          cp .env.example .env
+          npm ci
+          npm run build
+          npm run test:coverage 2>&1 | tee /tmp/frontend-coverage.log
+      - name: Upload test log artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: assessment-test-logs
+          path: |
+            /tmp/backend-coverage.log
+            /tmp/frontend-coverage.log
+          if-no-files-found: warn
