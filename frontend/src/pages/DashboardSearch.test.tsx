@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { anEvent, asha, storeSession } from '../test/fixtures';
 import { API, server } from '../test/server';
@@ -103,5 +103,27 @@ describe('dashboard search', () => {
     expect(await screen.findByRole('heading', { name: 'Everything' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^name$/i)).toHaveValue('');
     expect(screen.queryByRole('list', { name: /active filters/i })).not.toBeInTheDocument();
+  });
+
+
+  it.each([
+    ['a field error', 'minPrice: must be a non-negative amount with at most 2 decimal places', /min price/i, 'must be a non-negative amount with at most 2 decimal places'],
+    ['a cross-field rule', 'minPrice must not exceed maxPrice', /min price/i, 'minPrice must not exceed maxPrice'],
+    ['a date rule', 'from must not be after to', /^from$/i, 'from must not be after to'],
+  ])('shows the API 400 message next to the right field for %s', async (_case, apiMessage, label, shown) => {
+    server.use(
+      http.get(`${API}/api/events`, () => HttpResponse.json({ events: [] })),
+      http.get(`${API}/api/events/search`, () =>
+        HttpResponse.json({ error: { code: 'VALIDATION_ERROR', message: apiMessage } }, { status: 400 }),
+      ),
+    );
+    const { user } = renderApp('/');
+    await screen.findByText(/no upcoming events/i);
+
+    await user.type(screen.getByLabelText(/^name$/i), 'x');
+
+    const field = screen.getByLabelText(label);
+    await waitFor(() => expect(field).toHaveAccessibleDescription(shown));
+    expect(field).toHaveAttribute('aria-invalid', 'true');
   });
 });
