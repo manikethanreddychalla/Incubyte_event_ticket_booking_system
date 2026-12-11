@@ -121,4 +121,15 @@ describe('My Bookings page', () => {
     expect(row.getByText('Cancelled')).toBeInTheDocument();
     expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
   });
+
+
+  it('explains EVENT_STARTED and removes the Cancel button', async () => {
+    refuseCancel('EVENT_STARTED', 'Cancellations close when the event starts');
+
+    const row = await confirmCancel();
+
+    expect(await row.findByRole('alert')).toHaveTextContent('The event has started, so this booking can no longer be cancelled.');
+    expect(row.getByText('Confirmed')).toBeInTheDocument();
+    expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+  });
 });
