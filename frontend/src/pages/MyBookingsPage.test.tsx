@@ -96,4 +96,29 @@ describe('My Bookings page', () => {
     expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
+
+
+  const refuseCancel = (code: string, message: string) =>
+    server.use(
+      http.post(`${API}/api/bookings/b-x/cancel`, () => HttpResponse.json({ error: { code, message } }, { status: 409 })),
+    );
+
+  async function confirmCancel() {
+    serveBookings([aBooking({ id: 'b-x' }, { name: 'Rock Night' })]);
+    const utils = renderApp('/bookings');
+    const row = within(await screen.findByRole('article'));
+    await utils.user.click(row.getByRole('button', { name: /cancel booking/i }));
+    await utils.user.click(screen.getByRole('button', { name: /yes, cancel/i }));
+    return row;
+  }
+
+  it('explains ALREADY_CANCELLED and shows the row as Cancelled', async () => {
+    refuseCancel('ALREADY_CANCELLED', 'This booking is already cancelled');
+
+    const row = await confirmCancel();
+
+    expect(await row.findByRole('alert')).toHaveTextContent('This booking was already cancelled, so nothing changed.');
+    expect(row.getByText('Cancelled')).toBeInTheDocument();
+    expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+  });
 });
