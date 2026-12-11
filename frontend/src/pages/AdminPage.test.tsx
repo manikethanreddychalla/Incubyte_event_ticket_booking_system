@@ -188,4 +188,19 @@ describe('Admin page', () => {
     );
     expect(screen.getByRole('rowheader', { name: 'Rock Night' })).toBeInTheDocument();
   });
+
+
+  it('add seats only accepts a whole number of at least 1', async () => {
+    serveEvents([anEvent({ id: 'e-rock', name: 'Rock Night' })]);
+    const { user } = renderApp('/admin');
+
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /add seats/i }));
+    const form = within(screen.getByRole('dialog', { name: /add seats to rock night/i }));
+    for (const bad of ['0', '2.5', 'ten']) {
+      await user.clear(form.getByLabelText(/seats to add/i));
+      await user.type(form.getByLabelText(/seats to add/i), bad);
+      await user.click(form.getByRole('button', { name: /^add seats$/i }));
+      expect(form.getByLabelText(/seats to add/i)).toHaveAccessibleDescription('Enter a whole number of at least 1');
+    }
+  });
 });
