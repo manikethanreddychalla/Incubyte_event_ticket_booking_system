@@ -126,4 +126,15 @@ describe('dashboard search', () => {
     await waitFor(() => expect(field).toHaveAccessibleDescription(shown));
     expect(field).toHaveAttribute('aria-invalid', 'true');
   });
+
+
+  it('says when no events match the filters', async () => {
+    recordSearches([]);
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/^name$/i), 'zzz');
+
+    expect(await screen.findByText(/no events match these filters/i)).toBeInTheDocument();
+  });
 });
