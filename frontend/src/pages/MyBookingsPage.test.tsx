@@ -32,4 +32,14 @@ describe('My Bookings page', () => {
     expect(rock.getByText('Confirmed')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Cancelled')).toBeInTheDocument();
   });
+
+
+  it('shows an empty state with a way to the events', async () => {
+    serveBookings([]);
+
+    renderApp('/bookings');
+
+    expect(await screen.findByText(/you haven't booked anything yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /browse events/i })).toHaveAttribute('href', '/');
+  });
 });
