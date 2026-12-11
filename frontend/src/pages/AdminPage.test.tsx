@@ -30,4 +30,32 @@ describe('Admin page', () => {
       expect(row.getByRole('button', { name: action })).toBeInTheDocument();
     }
   });
+
+
+  describe('creating an event', () => {
+    async function openCreateForm() {
+      serveEvents([]);
+      const utils = renderApp('/admin');
+      await utils.user.click(await screen.findByRole('button', { name: /new event/i }));
+      return { ...utils, form: within(screen.getByRole('dialog', { name: /new event/i })) };
+    }
+
+    it('validates with the same rules as the API before submitting', async () => {
+      const { user, form } = await openCreateForm();
+
+      await user.click(form.getByRole('button', { name: /create event/i }));
+      for (const message of ['Code is required', 'Name is required', 'Venue is required', 'Choose a category', 'Start date and time is required', 'Price is required', 'Seats is required']) {
+        expect(form.getByText(message)).toBeInTheDocument();
+      }
+
+      await user.type(form.getByLabelText(/price/i), '10.555');
+      await user.type(form.getByLabelText(/seats/i), '2.5');
+      await user.type(form.getByLabelText(/starts at/i), '2000-01-01T10:00');
+      await user.click(form.getByRole('button', { name: /create event/i }));
+
+      expect(form.getByText('Price must be 0 or more, with at most 2 decimal places')).toBeInTheDocument();
+      expect(form.getByText('Seats must be a whole number, 0 or more')).toBeInTheDocument();
+      expect(form.getByText('Start must be in the future')).toBeInTheDocument();
+    });
+  });
 });
