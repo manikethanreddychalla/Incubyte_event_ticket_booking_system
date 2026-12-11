@@ -37,6 +37,8 @@ jobs:
           npm run db:seed
           npm run db:seed
           npm run build
+          npm test
+          set -o pipefail
           npm run test:coverage 2>&1 | tee /tmp/backend-coverage.log
       - name: Install, build and test frontend with coverage
         working-directory: /tmp/assessment-fresh/project/frontend
@@ -44,6 +46,7 @@ jobs:
           cp .env.example .env
           npm ci
           npm run build
+          set -o pipefail
           npm run test:coverage 2>&1 | tee /tmp/frontend-coverage.log
       - name: Upload test log artifacts
         if: always()
