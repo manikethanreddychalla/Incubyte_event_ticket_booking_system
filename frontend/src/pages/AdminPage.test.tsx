@@ -235,7 +235,7 @@ describe('Admin page', () => {
     }));
     const { user } = renderApp('/admin');
     expect(await screen.findByText('Unable to load events')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /retry/i }));
+    await user.click(screen.getByRole('button', { name: /try again/i }));
     expect(await screen.findByRole('rowheader', { name: 'Recovered Show' })).toBeInTheDocument();
     expect(attempts).toBe(2);
   });
