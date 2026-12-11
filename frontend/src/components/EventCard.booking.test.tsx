@@ -56,4 +56,48 @@ describe('booking from an event card', () => {
     expect(await card.findByRole('status')).toHaveTextContent('Booked 2 tickets for ₹3,000.00');
     expect(card.getByText('10 seats left')).toBeInTheDocument();
   });
+
+
+  const refuse = (code: string, message: string) =>
+    server.use(http.post(`${API}/api/events/e-x/book`, () => HttpResponse.json({ error: { code, message } }, { status: 409 })));
+
+  it('explains SOLD_OUT and closes booking on the card', async () => {
+    refuse('SOLD_OUT', 'This event is sold out');
+    const { user, card } = await showCard(anEvent({ id: 'e-x', seatsAvailable: 4 }));
+
+    await user.click(card.getByRole('button', { name: /^book$/i }));
+
+    expect(await card.findByRole('alert')).toHaveTextContent('Sorry, this event just sold out.');
+    expect(card.getByRole('button', { name: /sold out/i })).toBeDisabled();
+  });
+
+  it('explains NOT_ENOUGH_SEATS and refreshes the seats left', async () => {
+    refuse('NOT_ENOUGH_SEATS', 'Only 1 seats left for this event');
+    let loads = 0;
+    server.use(
+      http.get(`${API}/api/events`, () => {
+        loads += 1;
+        return HttpResponse.json({ events: [anEvent({ id: 'e-x', seatsAvailable: loads === 1 ? 4 : 1 })] });
+      }),
+    );
+    const { user } = renderApp('/');
+    const card = within(await screen.findByRole('article'));
+
+    await user.selectOptions(card.getByLabelText(/tickets/i), '3');
+    await user.click(card.getByRole('button', { name: /^book$/i }));
+
+    expect(await card.findByRole('alert')).toHaveTextContent('Not enough seats left: Only 1 seats left for this event. Choose fewer tickets.');
+    expect(await card.findByText('1 seat left')).toBeInTheDocument();
+    expect(within(card.getByLabelText(/tickets/i)).getAllByRole('option')).toHaveLength(1);
+  });
+
+  it('explains EVENT_STARTED and closes booking on the card', async () => {
+    refuse('EVENT_STARTED', 'Bookings close when the event starts');
+    const { user, card } = await showCard(anEvent({ id: 'e-x', seatsAvailable: 4 }));
+
+    await user.click(card.getByRole('button', { name: /^book$/i }));
+
+    expect(await card.findByRole('alert')).toHaveTextContent('This event has already started, so booking is closed.');
+    expect(card.getByRole('button', { name: /booking closed/i })).toBeDisabled();
+  });
 });
