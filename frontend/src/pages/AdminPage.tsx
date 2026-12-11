@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddSeatsDialog } from '../components/AddSeatsDialog';
 import { AdminEventsTable } from '../components/AdminEventsTable';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventFormDialog } from '../components/EventFormDialog';
@@ -10,10 +11,10 @@ import { eventToForm, toEventPayload, type EventFormValues } from '../lib/eventF
 export function AdminPage() {
   const { state, reload, upsertEvent, removeEvent } = useUpcomingEvents();
   const admin = useAdminEvents();
-  const noop = () => undefined;
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<EventDto>();
   const [deleting, setDeleting] = useState<EventDto>();
+  const [addingSeats, setAddingSeats] = useState<EventDto>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; message: string }>();
 
@@ -85,8 +86,9 @@ export function AdminPage() {
         <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No upcoming events yet.</div>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={noop} onDelete={setDeleting} />
+        <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} />
       )}
+      {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(undefined)} onSubmit={async () => undefined} />}
       {deleting && (
         <ConfirmDialog
           title="Delete this event?"
