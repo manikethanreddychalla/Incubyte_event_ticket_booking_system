@@ -30,4 +30,15 @@ describe('navbar', () => {
     expect(nav.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
     expect(screen.getByText('Admin', { selector: '[data-role-badge]' })).toBeInTheDocument();
   });
+
+
+  it('logs out back to the login page', async () => {
+    storeSession(asha);
+    const { user } = renderApp('/');
+
+    await user.click(await screen.findByRole('button', { name: /log out/i }));
+
+    expect(await screen.findByRole('heading', { name: /log in/i })).toBeInTheDocument();
+    expect(localStorage.getItem('eventBooking.session')).toBeNull();
+  });
 });
