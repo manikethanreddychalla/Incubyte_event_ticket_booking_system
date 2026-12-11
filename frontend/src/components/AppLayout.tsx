@@ -27,7 +27,14 @@ export function AppLayout() {
               </NavLink>
             )}
           </nav>
-          <span className="hidden text-sm text-slate-500 sm:inline">{user?.name}</span>
+          <span className="flex items-center gap-2 text-sm text-slate-600">
+            {user?.name}
+            {isAdmin && (
+              <span data-role-badge className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                Admin
+              </span>
+            )}
+          </span>
           <button
             type="button"
             onClick={logout}
