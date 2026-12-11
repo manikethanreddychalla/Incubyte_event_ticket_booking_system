@@ -55,4 +55,18 @@ describe('dashboard search', () => {
     await screen.findByRole('heading', { name: 'Rock Night' });
     expect(queries.at(-1)?.get('category')).toBe('CONFERENCE');
   });
+
+
+  it('filters by a date range covering whole local days, sent with the local offset', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/^from$/i), '2027-03-01');
+    await user.type(screen.getByLabelText(/^to$/i), '2027-03-05');
+
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    expect(queries.at(-1)?.get('from')).toBe('2027-03-01T00:00:00.000+05:30');
+    expect(queries.at(-1)?.get('to')).toBe('2027-03-05T23:59:59.999+05:30');
+  });
 });
