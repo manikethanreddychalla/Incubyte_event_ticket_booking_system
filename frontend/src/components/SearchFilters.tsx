@@ -1,4 +1,4 @@
-import type { Filters } from '../lib/search';
+import { activeFilterLabels, emptyFilters, type Filters } from '../lib/search';
 import { categoryOptions } from '../lib/categories';
 import { SelectField } from './SelectField';
 import { TextField } from './TextField';
@@ -11,6 +11,8 @@ type Props = {
 export function SearchFilters({ filters, onChange }: Props) {
   const set = (field: keyof Filters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...filters, [field]: e.target.value });
+
+  const active = activeFilterLabels(filters);
 
   return (
     <form role="search" aria-label="Filter events" onSubmit={(e) => e.preventDefault()} className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -28,6 +30,24 @@ export function SearchFilters({ filters, onChange }: Props) {
         <TextField label="Min price (₹)" inputMode="decimal" placeholder="0" value={filters.minPrice} onChange={set('minPrice')} />
         <TextField label="Max price (₹)" inputMode="decimal" placeholder="Any" value={filters.maxPrice} onChange={set('maxPrice')} />
       </div>
+      {active.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <ul aria-label="Active filters" className="flex flex-wrap gap-2">
+            {active.map((label) => (
+              <li key={label} className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+                {label}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => onChange(emptyFilters)}
+            className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 underline hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
     </form>
   );
 }

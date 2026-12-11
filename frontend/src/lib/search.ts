@@ -1,4 +1,5 @@
 import { endOfLocalDay, startOfLocalDay } from './dates';
+import { formatCategory } from './format';
 
 /** Dashboard filters as the form holds them (all strings, '' meaning "not set"). */
 export type Filters = {
@@ -29,4 +30,21 @@ export function toSearchParams(filters: Filters): URLSearchParams {
   if (filters.from) params.set('from', startOfLocalDay(filters.from));
   if (filters.to) params.set('to', endOfLocalDay(filters.to));
   return params;
+}
+
+const labels: Record<keyof Filters, string> = {
+  name: 'Name',
+  venue: 'Venue',
+  category: 'Category',
+  from: 'From',
+  to: 'To',
+  minPrice: 'Min ₹',
+  maxPrice: 'Max ₹',
+};
+
+/** "Name: rock"-style labels for every filter that is set, in form order. */
+export function activeFilterLabels(filters: Filters): string[] {
+  return (Object.keys(labels) as (keyof Filters)[])
+    .filter((key) => filters[key].trim())
+    .map((key) => `${labels[key]}: ${key === 'category' ? formatCategory(filters[key]) : filters[key].trim()}`);
 }
