@@ -2,7 +2,7 @@ import { EventCard } from '../components/EventCard';
 import { useUpcomingEvents } from '../hooks/useUpcomingEvents';
 
 export function DashboardPage() {
-  const { state, reload } = useUpcomingEvents();
+  const { state, reload, updateEvent } = useUpcomingEvents();
   return (
     <section>
       <h1 className="mb-6 text-2xl font-bold">Upcoming events</h1>
@@ -27,7 +27,11 @@ export function DashboardPage() {
       {state.status === 'ready' && state.events.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {state.events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard
+              key={event.id}
+              event={event}
+              onSeatsChange={(seatsAvailable) => updateEvent(event.id, { seatsAvailable })}
+            />
           ))}
         </div>
       )}

@@ -1,15 +1,41 @@
 import { useId, useState } from 'react';
+import { useBookTickets } from '../hooks/useBookTickets';
 import type { EventDto } from '../api/types';
 import { availability, maxTickets } from '../lib/booking';
 import { formatCategory, formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 
 const closedLabel = { soldOut: 'Sold out', started: 'Booking closed' } as const;
 
-export function EventCard({ event }: { event: EventDto }) {
+type Outcome = { kind: 'success' | 'error'; message: string };
+
+type Props = {
+  event: EventDto;
+  /** Called with the new seat count after a booking changes it. */
+  onSeatsChange?: (seatsAvailable: number) => void;
+};
+
+export function EventCard({ event, onSeatsChange }: Props) {
   const soldOut = event.seatsAvailable === 0;
   const state = availability(event);
   const pickerId = useId();
   const [tickets, setTickets] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>();
+  const bookTickets = useBookTickets();
+
+  async function book() {
+    setBusy(true);
+    setOutcome(undefined);
+    try {
+      const booking = await bookTickets(event.id, tickets);
+      const word = booking.tickets === 1 ? 'ticket' : 'tickets';
+      setOutcome({ kind: 'success', message: `Booked ${booking.tickets} ${word} for ${formatPrice(booking.totalPrice)}` });
+      onSeatsChange?.(event.seatsAvailable - booking.tickets);
+      setTickets(1);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <article className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -49,9 +75,11 @@ export function EventCard({ event }: { event: EventDto }) {
             </div>
             <button
               type="button"
+              onClick={() => void book()}
+              disabled={busy}
               className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-60"
             >
-              Book
+              {busy ? 'Booking…' : 'Book'}
             </button>
           </>
         ) : (
@@ -64,6 +92,16 @@ export function EventCard({ event }: { event: EventDto }) {
           </button>
         )}
       </div>
+      {outcome && (
+        <p
+          role={outcome.kind === 'success' ? 'status' : 'alert'}
+          className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+            outcome.kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'
+          }`}
+        >
+          {outcome.message}
+        </p>
+      )}
     </article>
   );
 }
