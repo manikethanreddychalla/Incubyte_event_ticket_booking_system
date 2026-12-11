@@ -203,4 +203,26 @@ describe('Admin page', () => {
       expect(form.getByLabelText(/seats to add/i)).toHaveAccessibleDescription('Enter a whole number of at least 1');
     }
   });
+
+
+  it('adds seats and updates the row', async () => {
+    const event = anEvent({ id: 'e-rock', name: 'Rock Night', seatsAvailable: 12 });
+    serveEvents([event]);
+    server.use(
+      http.post(`${API}/api/events/e-rock/add-seats`, async ({ request }) => {
+        expect(await request.json()).toEqual({ seats: 8 });
+        return HttpResponse.json({ event: { ...event, seatsAvailable: 20 } });
+      }),
+    );
+    const { user } = renderApp('/admin');
+
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /add seats/i }));
+    const form = within(screen.getByRole('dialog', { name: /add seats to rock night/i }));
+    await user.type(form.getByLabelText(/seats to add/i), '8');
+    await user.click(form.getByRole('button', { name: /^add seats$/i }));
+
+    expect(await (await rowFor('Rock Night')).findByText('20')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Added 8 seats to Rock Night.');
+  });
 });
