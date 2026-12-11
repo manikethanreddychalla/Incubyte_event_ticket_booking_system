@@ -18,15 +18,21 @@ export function SearchFilters({ filters, errors = {}, onChange }: Props) {
 
   return (
     <form role="search" aria-label="Filter events" onSubmit={(e) => e.preventDefault()} className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} error={errors.name} />
-        <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} error={errors.venue} />
-        <SelectField
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
+          <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} error={errors.name} />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} error={errors.venue} />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <SelectField
           label="Category"
           value={filters.category}
           onChange={set('category')} error={errors.category}
           options={[{ value: '', label: 'All categories' }, ...categoryOptions]}
-        />
+          />
+        </div>
         <TextField label="From" type="date" value={filters.from} onChange={set('from')} error={errors.from} />
         <TextField label="To" type="date" value={filters.to} onChange={set('to')} error={errors.to} />
         <TextField label="Min price (₹)" inputMode="decimal" placeholder="0" value={filters.minPrice} onChange={set('minPrice')} error={errors.minPrice} />

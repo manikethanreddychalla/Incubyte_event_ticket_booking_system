@@ -28,7 +28,7 @@ describe('My Bookings page', () => {
     expect(rock.getByText('10 Feb 2099, 7:00 pm')).toBeInTheDocument();
     expect(rock.getByText('3 tickets')).toBeInTheDocument();
     expect(rock.getByText('₹4,500.00')).toBeInTheDocument();
-    expect(rock.getByText('Booked 5 Dec 2026, 3:45 pm')).toBeInTheDocument();
+    expect(rock.getByText('5 Dec 2026, 3:45 pm')).toBeInTheDocument();
     expect(rock.getByText('Confirmed')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Cancelled')).toBeInTheDocument();
   });

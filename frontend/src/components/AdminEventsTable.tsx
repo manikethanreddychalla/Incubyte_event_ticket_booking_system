@@ -33,7 +33,7 @@ export function AdminEventsTable({ events, onEdit, onAddSeats, onDelete }: Props
         <tbody className="divide-y divide-slate-100">
           {events.map((event) => (
             <tr key={event.id} className="align-middle">
-              <th scope="row" className="px-4 py-3 font-semibold text-slate-900">
+              <th scope="row" className="px-4 py-3 text-left font-semibold text-slate-900">
                 {event.name}
               </th>
               <td className="px-4 py-3 font-mono text-xs">{event.code}</td>

@@ -75,7 +75,7 @@ export function BookingRow({ booking, onChange }: Props) {
         </div>
         <div className="col-span-2 sm:col-span-1">
           <dt className="text-slate-500">Booked</dt>
-          <dd className="font-medium">{`Booked ${formatDateTime(booking.bookedAt)}`}</dd>
+          <dd className="font-medium">{formatDateTime(booking.bookedAt)}</dd>
         </div>
       </dl>
       {booking.status === 'CONFIRMED' && (

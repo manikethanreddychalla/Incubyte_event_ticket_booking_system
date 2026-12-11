@@ -59,7 +59,7 @@ export function AppLayout() {
               )}
             </ul>
           </nav>
-          <div className="flex w-full items-center justify-between gap-3 border-t border-slate-100 pt-2 md:w-auto md:border-0 md:pt-0">
+          <div className="order-last flex w-full items-center justify-between gap-3 border-t border-slate-100 pt-2 md:order-none md:w-auto md:border-0 md:pt-0">
             <span className="flex items-center gap-2 text-sm text-slate-600">
               {user?.name}
               {isAdmin && (
