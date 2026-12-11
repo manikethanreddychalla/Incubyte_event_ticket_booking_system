@@ -36,7 +36,7 @@ export function DashboardPage() {
       )}
       {state.status === 'ready' && state.events.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
-          No upcoming events right now. Check back soon.
+          {query ? 'No events match these filters. Try widening them.' : 'No upcoming events right now. Check back soon.'}
         </div>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
