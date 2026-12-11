@@ -43,4 +43,16 @@ describe('dashboard search', () => {
     await screen.findByRole('heading', { name: 'Rock Night' });
     expect(queries.at(-1)?.get('venue')).toBe('HITEX');
   });
+
+
+  it('filters by category', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.selectOptions(screen.getByLabelText(/^category$/i), 'CONFERENCE');
+
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    expect(queries.at(-1)?.get('category')).toBe('CONFERENCE');
+  });
 });
