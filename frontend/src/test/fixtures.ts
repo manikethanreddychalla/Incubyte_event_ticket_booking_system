@@ -5,3 +5,31 @@ export const admin = { id: 'a1', name: 'Admin', email: 'admin@example.com', role
 export function storeSession(user: typeof asha | typeof admin = asha, token = 'tok-stored') {
   localStorage.setItem('eventBooking.session', JSON.stringify({ token, user }));
 }
+
+export type EventFixture = {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: string;
+  price: number;
+  seatsAvailable: number;
+};
+
+let n = 0;
+/** An upcoming event as GET /api/events returns it. */
+export function anEvent(overrides: Partial<EventFixture> = {}): EventFixture {
+  n += 1;
+  return {
+    id: `e${n}`,
+    code: `EVT-${n}`,
+    name: `Event ${n}`,
+    venue: 'Shilpakala Vedika',
+    category: 'CONCERT',
+    startsAt: '2099-02-10T13:30:00.000Z',
+    price: 500,
+    seatsAvailable: 50,
+    ...overrides,
+  };
+}
