@@ -77,4 +77,20 @@ describe('GET /api/events/search', () => {
 
     expect(res.status).toBe(401);
   });
+
+  it.each([
+    ['minPrice is not a number', { minPrice: 'abc' }, 'minPrice'],
+    ['minPrice is empty', { minPrice: '' }, 'minPrice'],
+    ['maxPrice has more than 2 decimals', { maxPrice: '10.555' }, 'maxPrice'],
+    ['category is unknown', { category: 'OPERA' }, 'category'],
+    ['from is not an ISO date-time', { from: 'yesterday' }, 'from'],
+    ['to has no timezone offset', { to: '2027-04-01T00:00:00' }, 'to'],
+    ['name is repeated', { name: ['rock', 'jazz'] }, 'name'],
+  ])('responds 400 naming the field when %s', async (_case, query, field) => {
+    const res = await search(query as Record<string, string>);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.message).toMatch(new RegExp(`^${field}: `));
+  });
 });
