@@ -33,3 +33,21 @@ export function anEvent(overrides: Partial<EventFixture> = {}): EventFixture {
     ...overrides,
   };
 }
+
+/** A booking as GET /api/bookings/me returns it (with its event summary). */
+export function aBooking(overrides: Record<string, unknown> = {}, event: Partial<EventFixture> = {}) {
+  n += 1;
+  const ev = { id: `e${n}`, code: `EVT-${n}`, name: `Event ${n}`, venue: 'HITEX', category: 'CONCERT', startsAt: '2099-02-10T13:30:00.000Z', ...event };
+  return {
+    id: `b${n}`,
+    eventId: ev.id,
+    userId: 'u1',
+    tickets: 2,
+    totalPrice: 1000,
+    status: 'CONFIRMED',
+    bookedAt: '2026-12-01T04:30:00.000Z',
+    cancelledAt: null,
+    event: ev,
+    ...overrides,
+  };
+}

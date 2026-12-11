@@ -1,0 +1,35 @@
+import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { aBooking, asha, storeSession } from '../test/fixtures';
+import { API, server } from '../test/server';
+import { renderApp } from '../test/renderApp';
+
+const serveBookings = (bookings: unknown[]) =>
+  server.use(http.get(`${API}/api/bookings/me`, () => HttpResponse.json({ bookings })));
+
+describe('My Bookings page', () => {
+  beforeEach(() => storeSession(asha));
+
+  it('lists my bookings newest first with event, date, tickets, total, booked at and status', async () => {
+    serveBookings([
+      aBooking({ bookedAt: '2026-11-01T04:30:00.000Z', status: 'CANCELLED', cancelledAt: '2026-11-02T04:30:00.000Z' }, { name: 'Older Show' }),
+      aBooking(
+        { tickets: 3, totalPrice: 4500, bookedAt: '2026-12-05T10:15:00.000Z' },
+        { name: 'Rock Night', startsAt: '2099-02-10T13:30:00.000Z' },
+      ),
+    ]);
+
+    renderApp('/bookings');
+
+    expect(screen.getByRole('status')).toHaveTextContent(/loading your bookings/i);
+    const rows = await screen.findAllByRole('article');
+    expect(rows.map((r) => within(r).getByRole('heading').textContent)).toEqual(['Rock Night', 'Older Show']);
+    const rock = within(rows[0]);
+    expect(rock.getByText('10 Feb 2099, 7:00 pm')).toBeInTheDocument();
+    expect(rock.getByText('3 tickets')).toBeInTheDocument();
+    expect(rock.getByText('₹4,500.00')).toBeInTheDocument();
+    expect(rock.getByText('Booked 5 Dec 2026, 3:45 pm')).toBeInTheDocument();
+    expect(rock.getByText('Confirmed')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Cancelled')).toBeInTheDocument();
+  });
+});
