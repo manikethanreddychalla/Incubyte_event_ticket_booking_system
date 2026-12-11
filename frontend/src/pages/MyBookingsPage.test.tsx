@@ -59,4 +59,20 @@ describe('My Bookings page', () => {
     expect(within(started).queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
     expect(within(started).getByText(/event has started/i)).toBeInTheDocument();
   });
+
+
+  it('asks for confirmation before cancelling, and backing out changes nothing', async () => {
+    serveBookings([aBooking({ tickets: 2 }, { name: 'Rock Night' })]);
+    const { user } = renderApp('/bookings');
+    const row = within(await screen.findByRole('article'));
+
+    await user.click(row.getByRole('button', { name: /cancel booking/i }));
+    const dialog = screen.getByRole('alertdialog', { name: /cancel this booking/i });
+    expect(dialog).toHaveTextContent('Cancel 2 tickets for Rock Night? Your seats go back on sale.');
+
+    await user.click(within(dialog).getByRole('button', { name: /keep booking/i }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(row.getByText('Confirmed')).toBeInTheDocument();
+  });
 });
