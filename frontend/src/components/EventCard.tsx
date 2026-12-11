@@ -1,8 +1,15 @@
+import { useId, useState } from 'react';
 import type { EventDto } from '../api/types';
+import { availability, maxTickets } from '../lib/booking';
 import { formatCategory, formatDateTime, formatPrice, seatsLabel } from '../lib/format';
+
+const closedLabel = { soldOut: 'Sold out', started: 'Booking closed' } as const;
 
 export function EventCard({ event }: { event: EventDto }) {
   const soldOut = event.seatsAvailable === 0;
+  const state = availability(event);
+  const pickerId = useId();
+  const [tickets, setTickets] = useState(1);
   return (
     <article className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -19,6 +26,44 @@ export function EventCard({ event }: { event: EventDto }) {
         <time dateTime={event.startsAt}>{formatDateTime(event.startsAt)}</time>
       </p>
       <p className="mt-3 text-xl font-bold">{formatPrice(event.price)}</p>
+
+      <div className="mt-4 flex items-end gap-2 border-t border-slate-100 pt-4">
+        {state === 'open' ? (
+          <>
+            <div>
+              <label htmlFor={pickerId} className="block text-xs font-medium text-slate-500">
+                Tickets
+              </label>
+              <select
+                id={pickerId}
+                value={tickets}
+                onChange={(e) => setTickets(Number(e.target.value))}
+                className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+              >
+                {Array.from({ length: maxTickets(event.seatsAvailable) }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-60"
+            >
+              Book
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="ml-auto w-full cursor-not-allowed rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-500"
+          >
+            {closedLabel[state]}
+          </button>
+        )}
+      </div>
     </article>
   );
 }
