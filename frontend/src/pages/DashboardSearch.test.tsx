@@ -69,4 +69,18 @@ describe('dashboard search', () => {
     expect(queries.at(-1)?.get('from')).toBe('2027-03-01T00:00:00.000+05:30');
     expect(queries.at(-1)?.get('to')).toBe('2027-03-05T23:59:59.999+05:30');
   });
+
+
+  it('filters by a price range in rupees', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+
+    await user.type(screen.getByLabelText(/min price/i), '500');
+    await user.type(screen.getByLabelText(/max price/i), '1500.50');
+
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    expect(queries.at(-1)?.get('minPrice')).toBe('500');
+    expect(queries.at(-1)?.get('maxPrice')).toBe('1500.50');
+  });
 });
