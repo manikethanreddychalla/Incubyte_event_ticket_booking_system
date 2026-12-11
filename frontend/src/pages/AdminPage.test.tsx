@@ -147,4 +147,26 @@ describe('Admin page', () => {
       price: 1750,
     });
   });
+
+
+  it('deletes an event after confirmation', async () => {
+    serveEvents([anEvent({ id: 'e-rock', name: 'Rock Night' })]);
+    let deleted = false;
+    server.use(
+      http.delete(`${API}/api/events/e-rock`, () => {
+        deleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderApp('/admin');
+
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /delete/i }));
+    const dialog = within(screen.getByRole('alertdialog', { name: /delete this event/i }));
+    expect(dialog.getByText(/delete rock night\? this cannot be undone\./i)).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: /yes, delete/i }));
+
+    await waitFor(() => expect(screen.queryByRole('rowheader', { name: 'Rock Night' })).not.toBeInTheDocument());
+    expect(deleted).toBe(true);
+    expect(screen.getByRole('status')).toHaveTextContent('Rock Night was deleted.');
+  });
 });
