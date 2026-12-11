@@ -1,3 +1,4 @@
+import { Notice } from './Notice';
 import { useId, useState } from 'react';
 import { useBookTickets } from '../hooks/useBookTickets';
 import type { EventDto } from '../api/types';
@@ -102,16 +103,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
           </button>
         )}
       </div>
-      {outcome && (
-        <p
-          role={outcome.kind === 'success' ? 'status' : 'alert'}
-          className={`mt-3 rounded-lg px-3 py-2 text-sm ${
-            outcome.kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'
-          }`}
-        >
-          {outcome.message}
-        </p>
-      )}
+      {outcome && <Notice kind={outcome.kind} message={outcome.message} className="mt-3" />}
     </article>
   );
 }

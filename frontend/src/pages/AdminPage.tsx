@@ -1,3 +1,4 @@
+import { EmptyState, LoadError, Loading, Notice } from '../components/Notice';
 import { useState } from 'react';
 import { AddSeatsDialog } from '../components/AddSeatsDialog';
 import { AdminEventsTable } from '../components/AdminEventsTable';
@@ -67,29 +68,13 @@ export function AdminPage() {
           New event
         </button>
       </div>
-      {notice && (
-        <p
-          role={notice.kind === 'success' ? 'status' : 'alert'}
-          className={`mb-4 rounded-lg px-3 py-2 text-sm ${notice.kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700 ring-1 ring-red-200'}`}
-        >
-          {notice.message}
-        </p>
-      )}
-      {state.status === 'loading' && (
-        <p role="status" className="text-slate-500">
-          Loading events…
-        </p>
-      )}
+      {notice && <Notice kind={notice.kind} message={notice.message} className="mb-4" />}
+      {state.status === 'loading' && <Loading label="Loading events…" />}
       {state.status === 'error' && (
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200">
-          <p>{state.message}</p>
-          <button type="button" onClick={() => void reload()} className="mt-2 font-semibold underline">
-            Try again
-          </button>
-        </div>
+        <LoadError message={state.message} onRetry={() => void reload()} />
       )}
       {state.status === 'ready' && state.events.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No upcoming events yet.</div>
+        <EmptyState>No upcoming events yet.</EmptyState>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
         <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} />

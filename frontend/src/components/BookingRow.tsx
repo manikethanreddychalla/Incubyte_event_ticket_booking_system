@@ -1,3 +1,4 @@
+import { Notice } from './Notice';
 import { useState } from 'react';
 import type { MyBookingDto } from '../api/types';
 import { useCancelBooking } from '../hooks/useCancelBooking';
@@ -92,14 +93,7 @@ export function BookingRow({ booking, onChange }: Props) {
           )}
         </div>
       )}
-      {notice && (
-        <p
-          role={notice.kind === 'success' ? 'status' : 'alert'}
-          className={`mt-3 rounded-lg px-3 py-2 text-sm ${notice.kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}
-        >
-          {notice.message}
-        </p>
-      )}
+      {notice && <Notice kind={notice.kind} message={notice.message} className="mt-3" />}
       {confirming && (
         <ConfirmDialog
           title="Cancel this booking?"
