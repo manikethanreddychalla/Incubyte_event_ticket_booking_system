@@ -110,4 +110,41 @@ describe('Admin page', () => {
       expect(screen.getByRole('dialog', { name: /new event/i })).toBeInTheDocument();
     });
   });
+
+
+  it('edits an event from a prefilled form and updates its row', async () => {
+    const event = anEvent({ id: 'e-rock', code: 'ROCK-1', name: 'Rock Night', venue: 'HITEX', category: 'CONCERT', startsAt: '2099-02-10T13:30:00.000Z', price: 1500 });
+    serveEvents([event]);
+    let body: unknown;
+    server.use(
+      http.put(`${API}/api/events/e-rock`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ event: { ...event, name: 'Rock Night II', price: 1750 } });
+      }),
+    );
+    const { user } = renderApp('/admin');
+
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /edit/i }));
+    const form = within(screen.getByRole('dialog', { name: /edit event/i }));
+    expect(form.getByLabelText(/code/i)).toHaveValue('ROCK-1');
+    expect(form.getByLabelText(/starts at/i)).toHaveValue('2099-02-10T19:00');
+    expect(form.queryByLabelText(/seats/i)).not.toBeInTheDocument();
+
+    await user.clear(form.getByLabelText(/name/i));
+    await user.type(form.getByLabelText(/name/i), 'Rock Night II');
+    await user.clear(form.getByLabelText(/price/i));
+    await user.type(form.getByLabelText(/price/i), '1750');
+    await user.click(form.getByRole('button', { name: /save changes/i }));
+
+    const row = await rowFor('Rock Night II');
+    expect(row.getByText('₹1,750.00')).toBeInTheDocument();
+    expect(body).toEqual({
+      code: 'ROCK-1',
+      name: 'Rock Night II',
+      venue: 'HITEX',
+      category: 'CONCERT',
+      startsAt: '2099-02-10T19:00:00.000+05:30',
+      price: 1750,
+    });
+  });
 });
