@@ -31,4 +31,42 @@ describe('Dashboard', () => {
     expect(within(cards[1]).getByText('₹2,999.50')).toBeInTheDocument();
     expect(within(cards[1]).getByText('1 seat left')).toBeInTheDocument();
   });
+
+
+  it('shows an empty state when nothing is coming up', async () => {
+    serveEvents([]);
+
+    renderApp('/');
+
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+  });
+
+  it('shows an error with a retry when events fail to load', async () => {
+    let calls = 0;
+    server.use(
+      http.get(`${API}/api/events`, () => {
+        calls += 1;
+        return calls === 1 ? HttpResponse.error() : HttpResponse.json({ events: [anEvent({ name: 'Second Try' })] });
+      }),
+    );
+    const { user } = renderApp('/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not reach the server/i);
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Second Try' })).toBeInTheDocument();
+  });
+
+  it('sends you back to the login page when your session is rejected', async () => {
+    server.use(
+      http.get(`${API}/api/events`, () =>
+        HttpResponse.json({ error: { code: 'ACCOUNT_NOT_FOUND', message: 'gone' } }, { status: 401 }),
+      ),
+    );
+
+    renderApp('/');
+
+    expect(await screen.findByRole('heading', { name: /log in/i })).toBeInTheDocument();
+    expect(localStorage.getItem('eventBooking.session')).toBeNull();
+  });
 });
