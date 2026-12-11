@@ -225,4 +225,45 @@ describe('Admin page', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Added 8 seats to Rock Night.');
   });
+  it('shows a load error and retries Admin events', async () => {
+    let attempts = 0;
+    server.use(http.get(`${API}/api/events`, () => {
+      attempts++;
+      return attempts === 1
+        ? HttpResponse.json({ error: { code: 'SERVER_ERROR', message: 'Unable to load events' } }, { status: 500 })
+        : HttpResponse.json({ events: [anEvent({ name: 'Recovered Show' })] });
+    }));
+    const { user } = renderApp('/admin');
+    expect(await screen.findByText('Unable to load events')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    expect(await screen.findByRole('rowheader', { name: 'Recovered Show' })).toBeInTheDocument();
+    expect(attempts).toBe(2);
+  });
+
+  it('keeps the add-seats dialog open on API refusal, without changing seats', async () => {
+    serveEvents([anEvent({ id: 'e-rock', name: 'Rock Night', seatsAvailable: 12 })]);
+    server.use(http.post(`${API}/api/events/e-rock/add-seats`, () =>
+      HttpResponse.json({ error: { code: 'VALIDATION_ERROR', message: 'Seat limit reached' } }, { status: 400 }),
+    ));
+    const { user } = renderApp('/admin');
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /add seats/i }));
+    const dialog = within(screen.getByRole('dialog', { name: /add seats to rock night/i }));
+    await user.type(dialog.getByLabelText(/seats to add/i), '8');
+    await user.click(dialog.getByRole('button', { name: /^add seats$/i }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Seat limit reached');
+    expect(dialog.getByText(/12 seats are available now/i)).toBeInTheDocument();
+    expect((await rowFor('Rock Night')).getByText('12')).toBeInTheDocument();
+  });
+
+  it('closes the add-seats and edit dialogs on Escape', async () => {
+    serveEvents([anEvent({ name: 'Rock Night' })]);
+    const { user } = renderApp('/admin');
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /add seats/i }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click((await rowFor('Rock Night')).getByRole('button', { name: /^edit/i }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
 });

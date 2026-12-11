@@ -57,4 +57,15 @@ describe('AuthContext', () => {
     await waitFor(() => expect(result.current.user).toBeNull());
     expect(localStorage.getItem('eventBooking.session')).toBeNull();
   });
+  it('clears malformed or structurally corrupt stored sessions without crashing', () => {
+    for (const corrupt of ['not json', '{}', '{"token":123,"user":null}', '{"token":"abc","user":{"role":"ADMIN"}}']) {
+      localStorage.setItem('eventBooking.session', corrupt);
+      const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+      expect(result.current.user).toBeNull();
+      expect(result.current.isAdmin).toBe(false);
+      expect(localStorage.getItem('eventBooking.session')).toBeNull();
+      unmount();
+    }
+  });
+
 });

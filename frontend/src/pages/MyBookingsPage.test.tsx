@@ -132,4 +132,28 @@ describe('My Bookings page', () => {
     expect(row.getByText('Confirmed')).toBeInTheDocument();
     expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
   });
+  it('shows a load error and retries My Bookings', async () => {
+    let attempts = 0;
+    server.use(http.get(`${API}/api/bookings/me`, () => {
+      attempts++;
+      return attempts === 1
+        ? HttpResponse.json({ error: { code: 'SERVER_ERROR', message: 'Unable to load bookings' } }, { status: 500 })
+        : HttpResponse.json({ bookings: [aBooking({}, { name: 'Recovered Show' })] });
+    }));
+    const { user } = renderApp('/bookings');
+    expect(await screen.findByText('Unable to load bookings')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    expect(await screen.findByRole('heading', { name: 'Recovered Show' })).toBeInTheDocument();
+    expect(attempts).toBe(2);
+  });
+
+  it('closes the cancel confirmation on Escape without cancelling', async () => {
+    serveBookings([aBooking({}, { name: 'Rock Night' })]);
+    const { user } = renderApp('/bookings');
+    await user.click(within(await screen.findByRole('article')).getByRole('button', { name: /cancel booking/i }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Confirmed')).toBeInTheDocument();
+  });
+
 });
