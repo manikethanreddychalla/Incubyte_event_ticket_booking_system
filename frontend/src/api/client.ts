@@ -17,17 +17,32 @@ export type ApiClientOptions = {
   onUnauthorized: () => void;
 };
 
-export function createApiClient({ baseUrl, getToken }: ApiClientOptions) {
+type ErrorBody = { error?: { code?: string; message?: string } };
+
+async function toApiError(res: Response): Promise<ApiError> {
+  const body = (await res.json().catch(() => ({}))) as ErrorBody;
+  return new ApiError(res.status, body.error?.code ?? 'HTTP_ERROR', body.error?.message ?? `Request failed (${res.status})`);
+}
+
+export function createApiClient({ baseUrl, getToken, onUnauthorized }: ApiClientOptions) {
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const token = getToken();
-    const res = await fetch(`${baseUrl}${path}`, {
-      method,
-      headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${baseUrl}${path}`, {
+        method,
+        headers: {
+          ...(body !== undefined && { 'Content-Type': 'application/json' }),
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the server. Check your connection and try again.');
+    }
+    if (res.status === 401 && token) onUnauthorized();
+    if (!res.ok) throw await toApiError(res);
+    if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   }
 
