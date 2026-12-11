@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import { ApiError } from '../api/client';
 import { categoryOptions } from '../lib/categories';
-import { emptyEventForm, validateEventForm, type EventField, type EventFormValues } from '../lib/eventForm';
+import { fieldErrorsFrom } from '../lib/fieldErrors';
+import { EVENT_FIELDS, emptyEventForm, validateEventForm, type EventField, type EventFormValues } from '../lib/eventForm';
 import { hasErrors } from '../lib/validation';
 import { FormAlert, SubmitButton } from './AuthCard';
 import { Dialog } from './Dialog';
@@ -34,9 +36,30 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
     setBusy(true);
     try {
       await onSubmit(values);
+    } catch (err) {
+      showServerError(err);
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Puts an API refusal next to the field it is about, or at the top of the form. */
+  function showServerError(err: unknown) {
+    if (!(err instanceof ApiError)) {
+      setFormError('Something went wrong. Please try again.');
+      return;
+    }
+    if (err.code === 'EVENT_CODE_TAKEN') {
+      setErrors({ code: err.message });
+      return;
+    }
+    if (err.code === 'VALIDATION_ERROR') {
+      const { byField, other } = fieldErrorsFrom(err.message, EVENT_FIELDS);
+      setErrors(byField);
+      if (other.length) setFormError(other.join('. '));
+      return;
+    }
+    setFormError(err.message);
   }
 
   return (
