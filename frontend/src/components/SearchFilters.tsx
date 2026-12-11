@@ -25,6 +25,8 @@ export function SearchFilters({ filters, onChange }: Props) {
         />
         <TextField label="From" type="date" value={filters.from} onChange={set('from')} />
         <TextField label="To" type="date" value={filters.to} onChange={set('to')} />
+        <TextField label="Min price (₹)" inputMode="decimal" placeholder="0" value={filters.minPrice} onChange={set('minPrice')} />
+        <TextField label="Max price (₹)" inputMode="decimal" placeholder="Any" value={filters.maxPrice} onChange={set('maxPrice')} />
       </div>
     </form>
   );

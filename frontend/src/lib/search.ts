@@ -8,14 +8,23 @@ export type Filters = {
   /** yyyy-mm-dd from a date input, in local time. */
   from: string;
   to: string;
+  /** Rupees as typed; the API validates the format. */
+  minPrice: string;
+  maxPrice: string;
 };
 
-export const emptyFilters: Filters = { name: '', venue: '', category: '', from: '', to: '' };
+export const emptyFilters: Filters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 
 /** The API query for these filters; empty when nothing is set. */
 export function toSearchParams(filters: Filters): URLSearchParams {
   const params = new URLSearchParams();
-  const text = { name: filters.name, venue: filters.venue, category: filters.category };
+  const text = {
+    name: filters.name,
+    venue: filters.venue,
+    category: filters.category,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+  };
   for (const [key, value] of Object.entries(text)) if (value.trim()) params.set(key, value.trim());
   if (filters.from) params.set('from', startOfLocalDay(filters.from));
   if (filters.to) params.set('to', endOfLocalDay(filters.to));
