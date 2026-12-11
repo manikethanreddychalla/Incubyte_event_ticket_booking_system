@@ -8,6 +8,8 @@ type AuthContextValue = {
   /** API client that sends the current token and logs out on 401. */
   api: ApiClient;
   login: (email: string, password: string) => Promise<void>;
+  /** Creates the account, then signs in with the same credentials. */
+  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -39,9 +41,17 @@ export function AuthProvider({ children, baseUrl }: { children: ReactNode; baseU
     [api],
   );
 
+  const register = useCallback(
+    async (name: string, email: string, password: string) => {
+      await api.post('/api/auth/register', { name, email, password });
+      await login(email, password);
+    },
+    [api, login],
+  );
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user: session?.user ?? null, isAdmin: session?.user.role === 'ADMIN', api, login, logout }),
-    [session, api, login, logout],
+    () => ({ user: session?.user ?? null, isAdmin: session?.user.role === 'ADMIN', api, login, register, logout }),
+    [session, api, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

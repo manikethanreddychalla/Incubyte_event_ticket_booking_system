@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { ApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { AuthCard, FormAlert, SubmitButton } from '../components/AuthCard';
 import { TextField } from '../components/TextField';
 import { hasErrors, requireValue, validateEmail, validateNewPassword, type FieldErrors } from '../lib/validation';
@@ -9,8 +11,10 @@ type Field = 'name' | 'email' | 'password';
 export function RegisterPage() {
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
-  const [serverError] = useState<string>();
-  const [busy] = useState(false);
+  const [serverError, setServerError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues((v) => ({ ...v, [field]: e.target.value }));
@@ -23,7 +27,17 @@ export function RegisterPage() {
       password: validateNewPassword(values.password),
     };
     setErrors(next);
+    setServerError(undefined);
     if (hasErrors(next)) return;
+
+    setBusy(true);
+    try {
+      await register(values.name.trim(), values.email.trim(), values.password);
+      navigate('/', { replace: true });
+    } catch (err) {
+      setServerError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      setBusy(false);
+    }
   }
 
   return (
