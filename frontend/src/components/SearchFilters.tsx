@@ -1,4 +1,6 @@
 import type { Filters } from '../lib/search';
+import { categoryOptions } from '../lib/categories';
+import { SelectField } from './SelectField';
 import { TextField } from './TextField';
 
 type Props = {
@@ -15,6 +17,12 @@ export function SearchFilters({ filters, onChange }: Props) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} />
         <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} />
+        <SelectField
+          label="Category"
+          value={filters.category}
+          onChange={set('category')}
+          options={[{ value: '', label: 'All categories' }, ...categoryOptions]}
+        />
       </div>
     </form>
   );
