@@ -21,4 +21,40 @@ describe('Register page', () => {
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
     expect(screen.getByText('Password must be at least 8 characters')).toBeInTheDocument();
   });
+
+
+  it('shows the server message when the email is already registered', async () => {
+    server.use(
+      http.post(`${API}/api/auth/register`, () =>
+        HttpResponse.json({ error: { code: 'EMAIL_TAKEN', message: 'That email is already registered' } }, { status: 409 }),
+      ),
+    );
+    const { user } = renderApp('/register');
+
+    await fillForm(user, { name: 'Asha', email: 'asha@example.com', password: 'sup3rsecret' });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('That email is already registered');
+  });
+
+  it('creates the account, signs in, and lands on the dashboard', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.post(`${API}/api/auth/register`, async ({ request }) => {
+        calls.push('register');
+        expect(await request.json()).toEqual({ name: 'Asha', email: 'asha@example.com', password: 'sup3rsecret' });
+        return HttpResponse.json({ user: asha }, { status: 201 });
+      }),
+      http.post(`${API}/api/auth/login`, () => {
+        calls.push('login');
+        return HttpResponse.json({ token: 'tok', user: asha });
+      }),
+      http.get(`${API}/api/events`, () => HttpResponse.json({ events: [] })),
+    );
+    const { user } = renderApp('/register');
+
+    await fillForm(user, { name: 'Asha', email: 'asha@example.com', password: 'sup3rsecret' });
+
+    expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeInTheDocument();
+    expect(calls).toEqual(['register', 'login']);
+  });
 });
