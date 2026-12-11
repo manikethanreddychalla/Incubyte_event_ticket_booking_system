@@ -42,4 +42,21 @@ describe('My Bookings page', () => {
     expect(await screen.findByText(/you haven't booked anything yet/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /browse events/i })).toHaveAttribute('href', '/');
   });
+
+
+  it('offers Cancel only on confirmed bookings for events that have not started', async () => {
+    serveBookings([
+      aBooking({ bookedAt: '2026-12-03T00:00:00.000Z' }, { name: 'Upcoming' }),
+      aBooking({ bookedAt: '2026-12-02T00:00:00.000Z', status: 'CANCELLED' }, { name: 'Already Cancelled' }),
+      aBooking({ bookedAt: '2026-12-01T00:00:00.000Z' }, { name: 'Started', startsAt: '2000-01-01T00:00:00.000Z' }),
+    ]);
+
+    renderApp('/bookings');
+
+    const [upcoming, cancelled, started] = await screen.findAllByRole('article');
+    expect(within(upcoming).getByRole('button', { name: /cancel booking/i })).toBeInTheDocument();
+    expect(within(cancelled).queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
+    expect(within(started).queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
+    expect(within(started).getByText(/event has started/i)).toBeInTheDocument();
+  });
 });
