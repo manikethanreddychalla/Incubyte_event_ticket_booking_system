@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useBookTickets } from '../hooks/useBookTickets';
 import type { EventDto } from '../api/types';
-import { availability, maxTickets } from '../lib/booking';
+import { availability, explainRefusal, maxTickets, type Availability } from '../lib/booking';
 import { formatCategory, formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 
 const closedLabel = { soldOut: 'Sold out', started: 'Booking closed' } as const;
@@ -12,11 +12,15 @@ type Props = {
   event: EventDto;
   /** Called with the new seat count after a booking changes it. */
   onSeatsChange?: (seatsAvailable: number) => void;
+  /** Asks for fresh event data when the card's seat count turned out to be stale. */
+  onStale?: () => void;
 };
 
-export function EventCard({ event, onSeatsChange }: Props) {
+export function EventCard({ event, onSeatsChange, onStale }: Props) {
   const soldOut = event.seatsAvailable === 0;
-  const state = availability(event);
+  const [startedOverride, setStartedOverride] = useState(false);
+  const state: Availability = startedOverride ? 'started' : availability(event);
+  const max = maxTickets(event.seatsAvailable);
   const pickerId = useId();
   const [tickets, setTickets] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -27,11 +31,17 @@ export function EventCard({ event, onSeatsChange }: Props) {
     setBusy(true);
     setOutcome(undefined);
     try {
-      const booking = await bookTickets(event.id, tickets);
+      const booking = await bookTickets(event.id, Math.min(tickets, max));
       const word = booking.tickets === 1 ? 'ticket' : 'tickets';
       setOutcome({ kind: 'success', message: `Booked ${booking.tickets} ${word} for ${formatPrice(booking.totalPrice)}` });
       onSeatsChange?.(event.seatsAvailable - booking.tickets);
       setTickets(1);
+    } catch (err) {
+      const refusal = explainRefusal(err);
+      setOutcome({ kind: 'error', message: refusal.message });
+      if (refusal.effect === 'soldOut') onSeatsChange?.(0);
+      if (refusal.effect === 'started') setStartedOverride(true);
+      if (refusal.effect === 'refresh') onStale?.();
     } finally {
       setBusy(false);
     }
@@ -62,11 +72,11 @@ export function EventCard({ event, onSeatsChange }: Props) {
               </label>
               <select
                 id={pickerId}
-                value={tickets}
+                value={Math.min(tickets, max)}
                 onChange={(e) => setTickets(Number(e.target.value))}
                 className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
               >
-                {Array.from({ length: maxTickets(event.seatsAvailable) }, (_, i) => i + 1).map((n) => (
+                {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>

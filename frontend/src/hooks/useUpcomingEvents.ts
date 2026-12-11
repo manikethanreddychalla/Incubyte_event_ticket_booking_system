@@ -13,8 +13,8 @@ export function useUpcomingEvents() {
   const { api } = useAuth();
   const [state, setState] = useState<State>({ status: 'loading' });
 
-  const load = useCallback(async () => {
-    setState({ status: 'loading' });
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setState({ status: 'loading' });
     try {
       const { events } = await api.get<{ events: EventDto[] }>('/api/events');
       setState({ status: 'ready', events });
@@ -31,5 +31,8 @@ export function useUpcomingEvents() {
     setState((s) => (s.status === 'ready' ? { ...s, events: s.events.map((e) => (e.id === id ? { ...e, ...change } : e)) } : s));
   }, []);
 
-  return { state, reload: load, updateEvent };
+  /** Refetches without the loading state, so cards (and their messages) stay on screen. */
+  const refresh = useCallback(() => load({ silent: true }), [load]);
+
+  return { state, reload: () => load(), refresh, updateEvent };
 }
