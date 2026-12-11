@@ -18,6 +18,12 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; message: string }>();
 
+  async function addSeats(event: EventDto, seats: number) {
+    upsertEvent(await admin.addSeats(event.id, seats));
+    setAddingSeats(undefined);
+    setNotice({ kind: 'success', message: `Added ${seats} ${seats === 1 ? 'seat' : 'seats'} to ${event.name}.` });
+  }
+
   async function confirmDelete(event: EventDto) {
     setBusy(true);
     try {
@@ -88,7 +94,7 @@ export function AdminPage() {
       {state.status === 'ready' && state.events.length > 0 && (
         <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} />
       )}
-      {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(undefined)} onSubmit={async () => undefined} />}
+      {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(undefined)} onSubmit={(seats) => addSeats(addingSeats, seats)} />}
       {deleting && (
         <ConfirmDialog
           title="Delete this event?"
