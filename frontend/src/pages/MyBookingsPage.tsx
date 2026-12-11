@@ -3,7 +3,7 @@ import { BookingRow } from '../components/BookingRow';
 import { useMyBookings } from '../hooks/useMyBookings';
 
 export function MyBookingsPage() {
-  const { state, reload } = useMyBookings();
+  const { state, reload, update } = useMyBookings();
   return (
     <section>
       <h1 className="mb-6 text-2xl font-bold">My bookings</h1>
@@ -31,7 +31,7 @@ export function MyBookingsPage() {
       {state.status === 'ready' && state.bookings.length > 0 && (
         <div className="space-y-4">
           {state.bookings.map((booking) => (
-            <BookingRow key={booking.id} booking={booking} />
+            <BookingRow key={booking.id} booking={booking} onChange={(change) => update(booking.id, change)} />
           ))}
         </div>
       )}

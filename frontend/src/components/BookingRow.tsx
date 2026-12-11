@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MyBookingDto } from '../api/types';
+import { useCancelBooking } from '../hooks/useCancelBooking';
 import { formatDateTime, formatPrice } from '../lib/format';
 import { ConfirmDialog } from './ConfirmDialog';
 import { StatusBadge } from './StatusBadge';
@@ -8,9 +9,32 @@ import { StatusBadge } from './StatusBadge';
 export const isCancellable = (booking: MyBookingDto, now = new Date()) =>
   booking.status === 'CONFIRMED' && new Date(booking.event.startsAt) > now;
 
-export function BookingRow({ booking }: { booking: MyBookingDto }) {
+type Props = {
+  booking: MyBookingDto;
+  /** Called with the fields the API changed after a cancellation. */
+  onChange?: (change: Partial<MyBookingDto>) => void;
+};
+
+type Notice = { kind: 'success' | 'error'; message: string };
+
+export function BookingRow({ booking, onChange }: Props) {
   const started = new Date(booking.event.startsAt) <= new Date();
   const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice>();
+  const cancelBooking = useCancelBooking();
+
+  async function cancel() {
+    setBusy(true);
+    try {
+      const updated = await cancelBooking(booking.id);
+      onChange?.({ status: updated.status, cancelledAt: updated.cancelledAt });
+      setNotice({ kind: 'success', message: 'Booking cancelled. Your seats are back on sale.' });
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
   const ticketWord = booking.tickets === 1 ? 'ticket' : 'tickets';
   return (
     <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
@@ -54,12 +78,21 @@ export function BookingRow({ booking }: { booking: MyBookingDto }) {
           )}
         </div>
       )}
+      {notice && (
+        <p
+          role={notice.kind === 'success' ? 'status' : 'alert'}
+          className={`mt-3 rounded-lg px-3 py-2 text-sm ${notice.kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}
+        >
+          {notice.message}
+        </p>
+      )}
       {confirming && (
         <ConfirmDialog
           title="Cancel this booking?"
           confirmLabel="Yes, cancel"
           cancelLabel="Keep booking"
-          onConfirm={() => setConfirming(false)}
+          busy={busy}
+          onConfirm={() => void cancel()}
           onCancel={() => setConfirming(false)}
         >
           {`Cancel ${booking.tickets} ${ticketWord} for ${booking.event.name}? Your seats go back on sale.`}
