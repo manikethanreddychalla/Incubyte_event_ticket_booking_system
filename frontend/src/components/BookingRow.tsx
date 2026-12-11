@@ -15,10 +15,13 @@ type Props = {
   onChange?: (change: Partial<MyBookingDto>) => void;
 };
 
+const STARTED_MESSAGE = 'The event has started, so this booking can no longer be cancelled.';
+
 type Notice = { kind: 'success' | 'error'; message: string };
 
 export function BookingRow({ booking, onChange }: Props) {
-  const started = new Date(booking.event.startsAt) <= new Date();
+  const [startedOverride, setStartedOverride] = useState(false);
+  const started = startedOverride || new Date(booking.event.startsAt) <= new Date();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>();
@@ -35,6 +38,9 @@ export function BookingRow({ booking, onChange }: Props) {
       if (code === 'ALREADY_CANCELLED') {
         onChange?.({ status: 'CANCELLED' });
         setNotice({ kind: 'error', message: 'This booking was already cancelled, so nothing changed.' });
+      } else if (code === 'EVENT_STARTED') {
+        setStartedOverride(true);
+        setNotice({ kind: 'error', message: STARTED_MESSAGE });
       } else {
         setNotice({ kind: 'error', message: (err as Error).message ?? 'Could not cancel. Please try again.' });
       }
@@ -73,7 +79,7 @@ export function BookingRow({ booking, onChange }: Props) {
       </dl>
       {booking.status === 'CONFIRMED' && (
         <div className="mt-4 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-          {isCancellable(booking) ? (
+          {isCancellable(booking) && !started ? (
             <button
               type="button"
               onClick={() => setConfirming(true)}
@@ -82,7 +88,7 @@ export function BookingRow({ booking, onChange }: Props) {
               Cancel booking
             </button>
           ) : (
-            started && <p className="text-sm text-slate-500">The event has started, so this booking can no longer be cancelled.</p>
+            started && !notice && <p className="text-sm text-slate-500">{STARTED_MESSAGE}</p>
           )}
         </div>
       )}
