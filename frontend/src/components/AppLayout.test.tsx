@@ -19,4 +19,15 @@ describe('navbar', () => {
     expect(screen.getByText('Asha')).toBeInTheDocument();
     expect(screen.queryByText('Admin', { selector: '[data-role-badge]' })).not.toBeInTheDocument();
   });
+
+
+  it('shows admins an Admin link and an admin role badge', async () => {
+    storeSession(admin);
+
+    renderApp('/');
+
+    const nav = within(await screen.findByRole('navigation', { name: /main/i }));
+    expect(nav.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+    expect(screen.getByText('Admin', { selector: '[data-role-badge]' })).toBeInTheDocument();
+  });
 });
