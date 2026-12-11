@@ -37,6 +37,16 @@ jobs:
           npm run db:seed
           npm run db:seed
           npm run build
+          npm run start >/tmp/backend-server.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:4000/api/health | grep -q '"status":"ok"'; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://localhost:4000/api/health | grep -q '"status":"ok"'
+          kill "$API_PID" 2>/dev/null || true
+          trap - EXIT
           npm test
           set -o pipefail
           npm run test:coverage 2>&1 | tee /tmp/backend-coverage.log
@@ -46,6 +56,16 @@ jobs:
           cp .env.example .env
           npm ci
           npm run build
+          npm run preview -- --host 127.0.0.1 >/tmp/frontend-preview.log 2>&1 &
+          WEB_PID=$!
+          trap 'kill "$WEB_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ | grep -q '<div id="root">'; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ | grep -q '<div id="root">'
+          kill "$WEB_PID" 2>/dev/null || true
+          trap - EXIT
           set -o pipefail
           npm run test:coverage 2>&1 | tee /tmp/frontend-coverage.log
       - name: Upload test log artifacts
