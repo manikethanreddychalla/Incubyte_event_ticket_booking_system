@@ -75,4 +75,25 @@ describe('My Bookings page', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(row.getByText('Confirmed')).toBeInTheDocument();
   });
+
+
+  it('cancels after confirmation and shows the row as Cancelled', async () => {
+    const booking = aBooking({ id: 'b-rock' }, { name: 'Rock Night' });
+    serveBookings([booking]);
+    server.use(
+      http.post(`${API}/api/bookings/b-rock/cancel`, () =>
+        HttpResponse.json({ booking: { ...booking, event: undefined, status: 'CANCELLED', cancelledAt: '2026-12-11T10:00:00.000Z' } }),
+      ),
+    );
+    const { user } = renderApp('/bookings');
+    const row = within(await screen.findByRole('article'));
+
+    await user.click(row.getByRole('button', { name: /cancel booking/i }));
+    await user.click(screen.getByRole('button', { name: /yes, cancel/i }));
+
+    expect(await row.findByText('Cancelled')).toBeInTheDocument();
+    expect(row.getByRole('status')).toHaveTextContent('Booking cancelled. Your seats are back on sale.');
+    expect(row.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
 });
