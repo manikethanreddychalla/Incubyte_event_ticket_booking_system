@@ -8,20 +8,21 @@ type State =
   | { status: 'error'; message: string }
   | { status: 'ready'; events: EventDto[] };
 
-/** Loads GET /api/events; `updateEvent` lets a card reflect a booking without refetching. */
-export function useUpcomingEvents() {
+/** Loads upcoming events (GET /api/events, or /api/events/search when filtered); `updateEvent` lets a card reflect a booking without refetching. */
+export function useUpcomingEvents(query = '') {
   const { api } = useAuth();
   const [state, setState] = useState<State>({ status: 'loading' });
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setState({ status: 'loading' });
     try {
-      const { events } = await api.get<{ events: EventDto[] }>('/api/events');
+      const path = query ? `/api/events/search?${query}` : '/api/events';
+      const { events } = await api.get<{ events: EventDto[] }>(path);
       setState({ status: 'ready', events });
     } catch (err) {
       setState({ status: 'error', message: err instanceof ApiError ? err.message : 'Could not load events' });
     }
-  }, [api]);
+  }, [api, query]);
 
   useEffect(() => {
     void load();

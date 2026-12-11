@@ -1,11 +1,18 @@
+import { useState } from 'react';
 import { EventCard } from '../components/EventCard';
+import { SearchFilters } from '../components/SearchFilters';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { emptyFilters, toSearchParams, type Filters } from '../lib/search';
 import { useUpcomingEvents } from '../hooks/useUpcomingEvents';
 
 export function DashboardPage() {
-  const { state, reload, refresh, updateEvent } = useUpcomingEvents();
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const query = useDebouncedValue(toSearchParams(filters).toString(), 300);
+  const { state, reload, refresh, updateEvent } = useUpcomingEvents(query);
   return (
     <section>
       <h1 className="mb-6 text-2xl font-bold">Upcoming events</h1>
+      <SearchFilters filters={filters} onChange={setFilters} />
       {state.status === 'loading' && (
         <p role="status" className="text-slate-500">
           Loading events…
