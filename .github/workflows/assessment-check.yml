@@ -32,12 +32,13 @@ jobs:
           cp .env.example .env
           sed -i 's/JWT_SECRET="change-me"/JWT_SECRET="ci-test-secret"/' .env
           sed -i 's/ADMIN_PASSWORD="change-me-please"/ADMIN_PASSWORD="ci-admin-password"/' .env
+          sed -i 's/localhost:5173/localhost:4173/' .env
           npm ci
           npx prisma migrate dev
           npm run db:seed
           npm run db:seed
           npm run build
-          npm run start >/tmp/backend-server.log 2>&1 &
+          node dist/src/server.js >/tmp/backend-server.log 2>&1 &
           API_PID=$!
           trap 'kill "$API_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
@@ -56,7 +57,7 @@ jobs:
           cp .env.example .env
           npm ci
           npm run build
-          npm run preview -- --host 127.0.0.1 >/tmp/frontend-preview.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 >/tmp/frontend-preview.log 2>&1 &
           WEB_PID=$!
           trap 'kill "$WEB_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
@@ -74,15 +75,19 @@ jobs:
           npm install --prefix /tmp/eventora-browser --no-audit --no-fund playwright@1.51.1
           /tmp/eventora-browser/node_modules/.bin/playwright install --with-deps chromium
           sed -i 's/localhost:5173/localhost:4173/' backend/.env
-          (cd backend && npm run start) >/tmp/e2e-api.log 2>&1 &
+          (cd backend && CORS_ORIGIN=http://localhost:4173 exec node dist/src/server.js) >/tmp/e2e-api.log 2>&1 &
           API_PID=$!
-          (cd frontend && npm run preview -- --host localhost) >/tmp/e2e-web.log 2>&1 &
+          (cd frontend && exec node node_modules/vite/bin/vite.js preview --host localhost --strictPort) >/tmp/e2e-web.log 2>&1 &
           WEB_PID=$!
           trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
             if curl -fs http://localhost:4000/api/health && curl -fs http://localhost:4173/ >/dev/null; then break; fi
             sleep 1
           done
+          curl -fs http://localhost:4000/api/health
+          curl -fs http://localhost:4173/ >/dev/null
+          curl -fs -D /tmp/e2e-cors-headers -o /dev/null -X OPTIONS http://localhost:4000/api/auth/register -H 'Origin: http://localhost:4173' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type'
+          grep -i '^access-control-allow-origin: http://localhost:4173' /tmp/e2e-cors-headers
           set -o pipefail
           NODE_PATH=/tmp/eventora-browser/node_modules node e2e/customer-journey.cjs 2>&1 | tee /tmp/e2e-results.log
       - name: Upload test log artifacts
