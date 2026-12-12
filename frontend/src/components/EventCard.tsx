@@ -1,7 +1,10 @@
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router';
+import { Dialog } from './Dialog';
 import { Notice } from './Notice';
 import { useId, useState } from 'react';
 import { useBookTickets } from '../hooks/useBookTickets';
-import type { EventDto } from '../api/types';
+import type { EventDto, BookingDto } from '../api/types';
 import { availability, explainRefusal, maxTickets, type Availability } from '../lib/booking';
 import { formatCategory, formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 
@@ -24,17 +27,19 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
   const max = maxTickets(event.seatsAvailable);
   const pickerId = useId();
   const [tickets, setTickets] = useState(1);
+  const [review, setReview] = useState<number>();
+  const [pass, setPass] = useState<BookingDto>();
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>();
   const bookTickets = useBookTickets();
 
   async function book() {
+    if (busy || review === undefined) return;
     setBusy(true);
     setOutcome(undefined);
     try {
-      const booking = await bookTickets(event.id, Math.min(tickets, max));
-      const word = booking.tickets === 1 ? 'ticket' : 'tickets';
-      setOutcome({ kind: 'success', message: `Booked ${booking.tickets} ${word} for ${formatPrice(booking.totalPrice)}` });
+      const booking = await bookTickets(event.id, review);
+      setPass(booking);
       onSeatsChange?.(event.seatsAvailable - booking.tickets);
       setTickets(1);
     } catch (err) {
@@ -45,6 +50,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
       if (refusal.effect === 'refresh') onStale?.();
     } finally {
       setBusy(false);
+      setReview(undefined);
     }
   }
   return (
@@ -87,7 +93,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
             </div>
             <div className="ml-auto text-right"><p className="mb-1 text-xs text-slate-600">Total: {formatPrice(event.price * Math.min(tickets, max))}</p><button
               type="button"
-              onClick={() => void book()}
+              onClick={() => { setOutcome(undefined); setReview(Math.min(tickets, max)); }}
               disabled={busy}
               className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-60"
             >
@@ -104,6 +110,34 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
           </button>
         )}
       </div>
+      {review !== undefined && createPortal(
+        <Dialog title="Review booking" onClose={() => { if (!busy) setReview(undefined); }}>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">Check your event and ticket quantity before confirming.</p>
+            <div className="ah-ticket rounded-lg bg-slate-50 p-4">
+              <h3 className="text-xl font-bold">{event.name}</h3>
+              <p className="text-sm text-slate-600">{event.venue} · {formatDateTime(event.startsAt)}</p>
+              <dl className="mt-4 flex justify-between gap-3"><div><dt className="text-xs text-slate-600">Tickets</dt><dd className="text-xl font-bold">{review}</dd></div><div className="text-right"><dt className="text-xs text-slate-600">Total</dt><dd className="text-xl font-bold">{formatPrice(event.price * review)}</dd></div></dl>
+            </div>
+            <button type="button" disabled={busy} onClick={() => void book()} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-60">{busy ? 'Booking…' : 'Confirm booking'}</button>
+            <button type="button" disabled={busy} onClick={() => setReview(undefined)} className="w-full rounded-lg border border-slate-300 px-4 py-2">Cancel</button>
+          </div>
+        </Dialog>, document.body)}
+      {pass && createPortal(
+        <Dialog title="Booking confirmed" onClose={() => setPass(undefined)}>
+          <div className="space-y-4">
+            <div className="text-center"><span aria-hidden="true" className="mx-auto grid size-12 place-items-center rounded-full bg-emerald-50 text-2xl text-emerald-700">✓</span><p className="mt-2 text-2xl font-bold">You're going!</p><p role="status" className="text-sm text-emerald-700">Booked {pass.tickets} {pass.tickets === 1 ? 'ticket' : 'tickets'} for {formatPrice(pass.totalPrice)}</p></div>
+            <div className="ah-ticket rounded-lg bg-slate-50 p-4">
+              <p className="ah-kicker">EVENTORA. / ADMISSION PASS</p>
+              <h3 className="mt-2 text-xl font-bold">{event.name}</h3>
+              <p className="text-sm text-slate-600">{event.venue}</p><p className="text-sm text-slate-600">{formatDateTime(event.startsAt)}</p>
+              <dl className="mt-4 flex justify-between gap-3"><div><dt className="text-xs text-slate-600">Tickets</dt><dd className="text-xl font-bold">{pass.tickets}</dd></div><div className="text-right"><dt className="text-xs text-slate-600">Booking total</dt><dd className="text-xl font-bold">{formatPrice(pass.totalPrice)}</dd></div></dl>
+              <p className="mt-3 break-all text-xs text-slate-600">Booking reference: {pass.id}</p><p className="mt-2 text-sm font-semibold text-emerald-700">Confirmed</p>
+            </div>
+            <Link to="/bookings" className="block rounded-lg bg-indigo-600 px-4 py-3 text-center font-semibold">View My Bookings</Link>
+            <button type="button" onClick={() => setPass(undefined)} className="w-full rounded-lg border border-slate-300 px-4 py-2">Continue exploring</button>
+          </div>
+        </Dialog>, document.body)}
       {outcome && <Notice kind={outcome.kind} message={outcome.message} className="mt-3" />}
     </article>
   );
