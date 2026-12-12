@@ -2,7 +2,7 @@ name: Assessment verification
 
 on:
   push:
-    branches: [final-assessment-polish, afterhours-ui, main]
+    branches: [final-assessment-polish, afterhours-ui, main, cloudflare-deployment]
   workflow_dispatch:
 
 permissions:
