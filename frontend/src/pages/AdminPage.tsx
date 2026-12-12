@@ -60,7 +60,7 @@ export function AdminPage() {
     <section>
       <p className="ah-kicker mb-2">Backstage / Box office</p>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Manage events</h1>
+        <div><h1 className="text-3xl font-bold">Manage events</h1><p className="mt-2 text-sm text-slate-600">Manage your live events and ticket inventory.</p></div>
         <button
           type="button"
           onClick={() => setCreating(true)}
@@ -69,6 +69,17 @@ export function AdminPage() {
           New event
         </button>
       </div>
+      {state.status === 'ready' && <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: 'Upcoming events count', title: 'Upcoming events', value: state.events.length, icon: '▦' },
+          { label: 'Available seats', title: 'Available seats', value: state.events.reduce((sum, event) => sum + event.seatsAvailable, 0), icon: '▱' },
+          { label: 'Sold-out events', title: 'Sold-out events', value: state.events.filter(event => event.seatsAvailable === 0).length, icon: '◉' },
+          { label: 'Active categories', title: 'Active categories', value: new Set(state.events.map(event => event.category)).size, icon: '◇' },
+        ].map(metric => <div key={metric.label} className="ah-metric rounded-xl border border-slate-200 bg-white p-4">
+          <div className="flex justify-between gap-2 text-sm text-slate-600">{metric.title}<span aria-hidden="true" className="text-indigo-700">{metric.icon}</span></div>
+          <p aria-label={metric.label} className="mt-3 text-3xl font-bold tabular-nums">{metric.value}</p>
+        </div>)}
+      </div>}
       {notice && <Notice kind={notice.kind} message={notice.message} className="mb-4" />}
       {state.status === 'loading' && <Loading label="Loading events…" />}
       {state.status === 'error' && (
@@ -78,7 +89,7 @@ export function AdminPage() {
         <EmptyState>No upcoming events yet.</EmptyState>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} />
+        <div><h2 className="mb-3 text-lg font-semibold">Event inventory</h2><AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} /></div>
       )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(undefined)} onSubmit={(seats) => addSeats(addingSeats, seats)} />}
       {deleting && (
