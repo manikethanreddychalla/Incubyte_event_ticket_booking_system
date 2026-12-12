@@ -75,3 +75,32 @@ it('asks for an existing password before linking and shows refusal errors', asyn
   await screen.findByText('Incorrect password');
   expect(localStorage.getItem('eventBooking.session')).toBeNull();
 });
+
+it('skips the Google script when no public client is configured', () => {
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
+  renderApp('/login');
+  expect(document.querySelector('script[src="https://accounts.google.com/gsi/client"]')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
+});
+
+it('keeps password login available if the Google script is blocked', async () => {
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test.apps.googleusercontent.com');
+  renderApp('/login');
+  const script = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+  expect(script).not.toBeNull();
+  script!.dispatchEvent(new Event('error'));
+  await screen.findByText(/Google sign-in is unavailable/);
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
+});
+
+it('cancels linking without creating a session', async () => {
+  const { user } = setup('/register');
+  server.use(http.post(API + '/api/auth/google', () =>
+    HttpResponse.json({ error: { code: 'GOOGLE_LINK_REQUIRED', message: 'Verify' } }, { status: 409 })
+  ));
+  await user.click(await screen.findByText('Continue with Google'));
+  await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByLabelText('Existing password')).toBeNull();
+  expect(screen.getByText('Continue with Google')).toBeVisible();
+  expect(localStorage.getItem('eventBooking.session')).toBeNull();
+});
