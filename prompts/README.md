@@ -7,7 +7,8 @@ Incubyte requires the original, unedited complete transcript of **every AI sessi
 ```
 prompts/
 ├── README.md        this inventory
-├── hark/            Hark conversation journal (.jsonl)
+├── hark/            Hark build conversation journal (.jsonl)
+├── hark-planning/   Hark planning and review conversation journal (.jsonl)
 ├── chatgpt/         ChatGPT public share links (share-links.md)
 └── codex/           Codex session logs (.jsonl)
 ```
@@ -19,8 +20,15 @@ prompts/
 | `hark/2026-12-10.jsonl` | Hark | 2026-12-10 | Raw, byte-for-byte copy |
 | `hark/2026-12-11.jsonl` | Hark | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark/2026-12-12.jsonl` | Hark | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
+| `hark-planning/2026-12-10.jsonl` | Hark (planning/review chat) | 2026-12-10 | Raw, byte-for-byte copy |
+| `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
+| `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
 | `chatgpt/share-links.md` | ChatGPT | — | To be added by the candidate |
 | `codex/*.jsonl` | Codex | — | To be added by the candidate |
+
+## Hark sessions
+
+Two Hark conversations were used: `hark/` is the build chat (code, tests, commits) and `hark-planning/` is the planning chat (assessment breakdown, prompt playbook, and review of each build report).
 
 ## Hark format
 
