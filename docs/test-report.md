@@ -15,7 +15,17 @@ The application code through `a52ff52` and additional D1 tests at `2650364` were
 - The Worker suite includes seven subtests under one parent. Eight simultaneous requests for the last two seats yielded one 201 and seven 409 responses. Eight owner cancellations yielded one 200 and seven 409 responses. A different user received 403. Inventory went from two to zero to two.
 - A forced trigger failure left inventory and booking history unchanged. Started events rejected both operations. Tests also covered CORS, auth, role changes, account deletion, admin CRUD, filtering, validation, repeated seed and seed collision.
 - Playwright 1.51.1 with system Chromium 156 reproduced the detached confirmation button on Express. After rebuilding, the unchanged customer journey passed once against Express/SQLite and once against Wrangler/local D1. Each checked registration, login, permissions, filtered search, two tickets, the confirmation dialog, persisted inventory (5 → 3 → 5), cancellation, logout and mobile login width.
-- Express and React builds, Worker type checking, local Wrangler migration, local admin seeding and both deployment dry runs passed. No remote migration, production seed, live URL or free-tier CPU verification is claimed.
+- Express and React builds, Worker type checking, local Wrangler migration, local admin seeding and both deployment dry runs passed. See the separate production verification below.
+
+## Live Cloudflare verification
+
+On 2026-12-12 UTC, the application at `c779c6b` passed a live Chromium journey against remote D1 after migration `0001_schema.sql` and admin setup.
+
+- [Frontend](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) version `45f38631-ce4b-4e57-b14a-6e94ffc27cd4`
+- [API](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) version `02051556-76f0-462d-84d6-62ea996c5f4f`
+- Health returned 200. Preflight returned 204 with the deployed UI origin.
+- A temporary copy of the Playwright journey used production URLs, random test credentials and the Cloud environment proxy. Initial runs encountered proxy connectivity, certificate trust and a mixed-case test code that the API normalized to uppercase. With the environment CA trusted in the isolated test profile and a numeric suffix as in the original journey, all assertions passed. These included registration, login, authorization, search, confirmation, persisted seat counts (5 → 3 → 5), cancellation, logout and mobile login width.
+- Temporary accounts, events and bookings were cleaned up. One permanent admin remained. The live test used a temporary admin and did not use the owner's password. Concurrency tests ran locally. Sustained free-tier CPU usage was not measured.
 
 ## Test-first history
 

@@ -88,6 +88,10 @@ The backend's `pretest` script migrates its separate `prisma/test.db`; its cover
 
 ## Cloudflare deployment
 
+[Open EVENTORA](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) · [API health](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) · [Test report](docs/test-report.md)
+
+The live deployment uses commit `c779c6b` on `cloudflare-deployment`. For subsequent releases, preserve the existing Worker JWT secret by omitting `--secrets-file` unless rotating it. Skip initial admin seeding when the admin already exists.
+
 The Cloudflare path serves the existing React build through Workers Static Assets and the API through a separate TypeScript Worker. Express and Prisma remain available for local development. Both APIs use the same validation schemas and booking rules. The Worker uses D1 binding `DB` for `eventora-db`. This migration creates a fresh schema. It does not import Prisma users, bcrypt hashes, events or bookings.
 
 Each sale inserts a booking from a conditional SELECT that checks the event time and inventory and snapshots the price in paise. A trigger debits inventory within that same statement. Cancellation updates only the owner's confirmed booking before the event starts. Its transition trigger credits inventory once. A failed trigger rolls back the statement. Protected requests verify signed JWTs and re-read the account role from D1.
