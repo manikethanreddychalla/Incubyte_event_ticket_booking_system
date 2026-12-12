@@ -17,9 +17,9 @@ export function DashboardPage() {
   const filterErrors = invalidFilters ? fieldErrorsFrom(state.message, FILTER_FIELDS) : { byField: {}, other: [] };
   return (
     <section>
-      <div className="ah-hero"><p className="ah-kicker">The live experience / 01</p><h1 className="font-bold">Upcoming events</h1><p className="max-w-sm text-slate-600">Discover the moments worth showing up for.</p></div>
-      <div className="mb-4 flex flex-wrap gap-2" aria-label="Quick categories">
-        {[{value:'',label:'All events'}, ...categoryOptions].map(c => <button key={c.value} type="button" aria-pressed={filters.category === c.value} onClick={() => setFilters(f => ({...f, category:c.value}))} className={`rounded-lg border border-slate-200 px-4 py-3 text-sm ${filters.category === c.value ? 'bg-indigo-50 text-indigo-700' : 'bg-white'}`}>{c.label}</button>)}
+      <div className="ah-hero ah-hero-compact"><p className="ah-kicker">The live experience / 01</p><h1 className="font-bold">Upcoming events</h1><p className="max-w-sm text-slate-600">Discover the moments worth showing up for.</p><a href="#event-discovery" className="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold">Explore events ↓</a></div>
+      <div id="event-discovery" className="mb-4 flex scroll-mt-28 flex-wrap gap-2" aria-label="Quick categories">
+        {[{value:'',label:'All events'}, ...categoryOptions].map(c => <button key={c.value} type="button" aria-pressed={filters.category === c.value} onClick={() => setFilters(f => ({...f, category:c.value}))} className={`rounded-lg border border-slate-200 px-4 py-3 text-sm ${filters.category === c.value ? 'bg-indigo-600 text-[#141613] font-semibold' : 'bg-white hover:bg-slate-50'}`}>{c.label}</button>)}
       </div>
       <SearchFilters filters={filters} errors={filterErrors.byField} onChange={setFilters} />
       {state.status === 'loading' && <Loading label="Loading events…" />}
