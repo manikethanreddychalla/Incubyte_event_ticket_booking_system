@@ -48,7 +48,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
     }
   }
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <article className="ah-interactive flex flex-col overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="ah-poster" data-category={event.category} aria-hidden="true"><span>LIVE / {event.code}</span></div>
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
@@ -85,14 +85,14 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
                 ))}
               </select>
             </div>
-            <button
+            <div className="ml-auto text-right"><p className="mb-1 text-xs text-slate-600">Total: {formatPrice(event.price * Math.min(tickets, max))}</p><button
               type="button"
               onClick={() => void book()}
               disabled={busy}
               className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-60"
             >
               {busy ? 'Booking…' : 'Book'}
-            </button>
+            </button></div>
           </>
         ) : (
           <button
