@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-indigo-500 md:inline-block md:py-1.5 ${
+  `ah-nav-link flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-indigo-500 md:inline-flex md:py-1.5 ${
     isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
   }`;
 
@@ -11,19 +11,25 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const { user, isAdmin, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { setProfileOpen(false); setMenuOpen(false); } };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, []);
   const navId = useId();
   const close = () => setMenuOpen(false);
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Link
             to="/"
             onClick={close}
             className="ah-brand mr-auto rounded focus-visible:outline-2 focus-visible:outline-indigo-500"
           >
-            EVENTORA.
+            <span aria-hidden="true" className="ah-logo">◈</span> EVENTORA.
           </Link>
           <button
             type="button"
@@ -42,39 +48,32 @@ export function AppLayout() {
             <ul className="flex flex-col gap-1 md:flex-row md:items-center">
               <li>
                 <NavLink to="/" end className={navClass} onClick={close}>
-                  Dashboard
+                  <span aria-hidden="true">⌖</span> Dashboard
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/bookings" className={navClass} onClick={close}>
-                  My Bookings
+                  <span aria-hidden="true">▱</span> My Bookings
                 </NavLink>
               </li>
               {isAdmin && (
                 <li>
                   <NavLink to="/admin" className={navClass} onClick={close}>
-                    Admin
+                    <span aria-hidden="true">▦</span> Backstage
                   </NavLink>
                 </li>
               )}
             </ul>
           </nav>
-          <div className="order-last flex w-full items-center justify-between gap-3 border-t border-slate-100 pt-2 md:order-none md:w-auto md:border-0 md:pt-0">
-            <span className="flex items-center gap-2 text-sm text-slate-600">
-              {user?.name}
-              {isAdmin && (
-                <span data-role-badge className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                  Admin
-                </span>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-500"
-            >
-              Log out
+          <div className="relative">
+            <button type="button" aria-label="Account" aria-expanded={profileOpen} onClick={() => setProfileOpen(v => !v)} className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1.5 hover:bg-slate-50">
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-indigo-50 font-bold text-indigo-700">{user?.name?.slice(0,1).toUpperCase()}</span>
+              <span className="text-left text-sm"><span className="block font-semibold">{user?.name}</span>{isAdmin && <span data-role-badge className="block text-xs text-indigo-700">Administrator</span>}</span>
+              <span aria-hidden="true">⌄</span>
             </button>
+            {profileOpen && <div className="ah-enter absolute right-0 top-full mt-2 min-w-40 rounded-lg border border-slate-200 bg-white p-2 shadow-xl">
+              <button type="button" onClick={logout} className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50">Log out</button>
+            </div>}
           </div>
         </div>
       </header>
