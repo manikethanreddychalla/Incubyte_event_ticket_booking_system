@@ -52,7 +52,8 @@ export function BookingRow({ booking, onChange }: Props) {
   }
   const ticketWord = booking.tickets === 1 ? 'ticket' : 'tickets';
   return (
-    <article className="ah-ticket rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <article className={`ah-ticket ah-wallet overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 ${booking.status === "CANCELLED" ? "ah-wallet-cancelled" : ""}`}>
+      <div className="ah-wallet-art" aria-hidden="true"><span>EVENTORA.</span><strong>{new Date(booking.event.startsAt).toLocaleDateString("en-GB", {day:"2-digit", month:"short"}).toUpperCase()}</strong></div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="ah-kicker mb-2">EVENTORA / Admission pass</p><h2 className="text-lg font-semibold">{booking.event.name}</h2>
@@ -64,7 +65,7 @@ export function BookingRow({ booking, onChange }: Props) {
         </div>
         <StatusBadge status={booking.status} />
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm xl:grid-cols-3">
         <div>
           <dt className="text-slate-500">Tickets</dt>
           <dd className="font-medium">{`${booking.tickets} ${ticketWord}`}</dd>
@@ -73,7 +74,7 @@ export function BookingRow({ booking, onChange }: Props) {
           <dt className="text-slate-500">Total</dt>
           <dd className="font-medium">{formatPrice(booking.totalPrice)}</dd>
         </div>
-        <div className="col-span-2 sm:col-span-1">
+        <div className="col-span-2 xl:col-span-1">
           <dt className="text-slate-500">Booked</dt>
           <dd className="font-medium">{formatDateTime(booking.bookedAt)}</dd>
         </div>
