@@ -55,7 +55,7 @@ export function BookingRow({ booking, onChange }: Props) {
     <article className="ah-ticket rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{booking.event.name}</h2>
+          <p className="ah-kicker mb-2">EVENTORA / Admission pass</p><h2 className="text-lg font-semibold">{booking.event.name}</h2>
           <p className="text-sm text-slate-600">
             <time dateTime={booking.event.startsAt}>{formatDateTime(booking.event.startsAt)}</time>
             <span aria-hidden="true"> · </span>
@@ -78,6 +78,7 @@ export function BookingRow({ booking, onChange }: Props) {
           <dd className="font-medium">{formatDateTime(booking.bookedAt)}</dd>
         </div>
       </dl>
+      <p className="mt-3 break-all text-xs text-slate-600">Booking reference: {booking.id}</p>
       {booking.status === 'CONFIRMED' && (
         <div className="mt-4 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
           {isCancellable(booking) && !started ? (
