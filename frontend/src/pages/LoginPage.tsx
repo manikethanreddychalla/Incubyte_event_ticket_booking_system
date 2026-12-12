@@ -1,3 +1,4 @@
+import { GoogleSignIn } from '../components/GoogleSignIn';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
@@ -46,6 +47,7 @@ export function LoginPage() {
         </>
       }
     >
+      <GoogleSignIn />
       <form noValidate onSubmit={onSubmit} className="space-y-4">
         <FormAlert message={serverError} />
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
