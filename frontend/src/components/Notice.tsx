@@ -3,7 +3,7 @@ export function Notice({ kind, message, className = '' }: { kind: 'success' | 'e
   return (
     <p
       role={kind === 'success' ? 'status' : 'alert'}
-      className={`rounded-lg px-3 py-2 text-sm ring-1 ${
+      className={`ah-enter rounded-lg px-3 py-2 text-sm ring-1 ${
         kind === 'success' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-red-50 text-red-700 ring-red-200'
       } ${className}`}
     >
@@ -26,10 +26,10 @@ export function LoadError({ message, onRetry }: { message: string; onRetry: () =
 
 export function Loading({ label }: { label: string }) {
   return (
-    <p role="status" className="flex items-center gap-2 text-slate-500">
+    <div role="status" className="space-y-3 text-slate-500"><p className="flex items-center gap-2">
       <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600" />
       {label}
-    </p>
+    </p><div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0,1,2].map(n => <div key={n} className="ah-skeleton h-28 rounded-xl"/>)}</div></div>
   );
 }
 
