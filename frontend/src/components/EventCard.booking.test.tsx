@@ -52,11 +52,30 @@ describe('booking from an event card', () => {
 
     await user.selectOptions(card.getByLabelText(/tickets/i), '2');
     await user.click(card.getByRole('button', { name: /^book$/i }));
+    await user.click(screen.getByRole('button', { name: /^confirm booking$/i }));
 
-    expect(await card.findByRole('status')).toHaveTextContent('Booked 2 tickets for ₹3,000.00');
+    const pass = await screen.findByRole('dialog', { name: /booking confirmed/i });
+    expect(within(pass).getByRole('status')).toHaveTextContent('Booked 2 tickets for ₹3,000.00');
+    expect(within(pass).getByRole('link', { name: /view my bookings/i })).toHaveAttribute('href', '/bookings');
+    await user.click(within(pass).getByRole('button', { name: /continue exploring/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(card.getByText('10 seats left')).toBeInTheDocument();
   });
 
+
+  it('allows reviewing and cancelling before sending a booking request', async () => {
+    let calls = 0;
+    server.use(http.post(`${API}/api/events/e-x/book`, () => { calls++; return HttpResponse.json({}, {status: 500}); }));
+    const {user, card} = await showCard(anEvent({id: 'e-x', price: 1500, seatsAvailable: 4}));
+    await user.selectOptions(card.getByLabelText(/tickets/i), '2');
+    await user.click(card.getByRole('button', {name: /^book$/i}));
+    const dialog = screen.getByRole('dialog', {name: /review booking/i});
+    expect(within(dialog).getByText('₹3,000.00')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', {name: /cancel/i}));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls).toBe(0);
+    expect(card.getByText('4 seats left')).toBeInTheDocument();
+  });
 
   const refuse = (code: string, message: string) =>
     server.use(http.post(`${API}/api/events/e-x/book`, () => HttpResponse.json({ error: { code, message } }, { status: 409 })));
@@ -66,6 +85,7 @@ describe('booking from an event card', () => {
     const { user, card } = await showCard(anEvent({ id: 'e-x', seatsAvailable: 4 }));
 
     await user.click(card.getByRole('button', { name: /^book$/i }));
+    await user.click(screen.getByRole('button', { name: /^confirm booking$/i }));
 
     expect(await card.findByRole('alert')).toHaveTextContent('Sorry, this event just sold out.');
     expect(card.getByRole('button', { name: /sold out/i })).toBeDisabled();
@@ -85,6 +105,7 @@ describe('booking from an event card', () => {
 
     await user.selectOptions(card.getByLabelText(/tickets/i), '3');
     await user.click(card.getByRole('button', { name: /^book$/i }));
+    await user.click(screen.getByRole('button', { name: /^confirm booking$/i }));
 
     expect(await card.findByRole('alert')).toHaveTextContent('Not enough seats left: Only 1 seats left for this event. Choose fewer tickets.');
     expect(await card.findByText('1 seat left')).toBeInTheDocument();
@@ -96,6 +117,7 @@ describe('booking from an event card', () => {
     const { user, card } = await showCard(anEvent({ id: 'e-x', seatsAvailable: 4 }));
 
     await user.click(card.getByRole('button', { name: /^book$/i }));
+    await user.click(screen.getByRole('button', { name: /^confirm booking$/i }));
 
     expect(await card.findByRole('alert')).toHaveTextContent('This event has already started, so booking is closed.');
     expect(card.getByRole('button', { name: /booking closed/i })).toBeDisabled();
