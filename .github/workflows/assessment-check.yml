@@ -2,7 +2,7 @@ name: Assessment verification
 
 on:
   push:
-    branches: [final-assessment-polish, afterhours-ui, main, cloudflare-deployment, feature/google-sign-in]
+    branches: [final-assessment-polish, afterhours-ui, main, cloudflare-deployment, feature/google-sign-in, assessment-final-polish]
   workflow_dispatch:
 
 permissions:
