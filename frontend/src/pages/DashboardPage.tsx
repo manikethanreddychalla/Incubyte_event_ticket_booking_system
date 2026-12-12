@@ -37,7 +37,7 @@ export function DashboardPage() {
         </EmptyState>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><p>{state.events.length} events found</p><label className="text-sm">Sort by <select className="ml-2 rounded border border-slate-200 p-2" value={sort} onChange={e => setSort(e.target.value)}><option value="date">Date</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><p>{state.events.length} {state.events.length === 1 ? 'event' : 'events'} found</p><label className="text-sm">Sort by <select className="ml-2 rounded border border-slate-200 p-2" value={sort} onChange={e => setSort(e.target.value)}><option value="date">Date</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[...state.events].sort((a,b) => sort === 'low' ? a.price-b.price : sort === 'high' ? b.price-a.price : Date.parse(a.startsAt)-Date.parse(b.startsAt)).map((event) => (
             <EventCard
               key={event.id}
