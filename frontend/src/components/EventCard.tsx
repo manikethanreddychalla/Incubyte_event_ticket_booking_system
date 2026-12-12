@@ -5,7 +5,7 @@ import { Notice } from './Notice';
 import { useId, useState } from 'react';
 import { useBookTickets } from '../hooks/useBookTickets';
 import type { EventDto, BookingDto } from '../api/types';
-import { availability, explainRefusal, maxTickets, type Availability } from '../lib/booking';
+import { availability, explainRefusal, type Availability } from '../lib/booking';
 import { formatCategory, formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 
 const closedLabel = { soldOut: 'Sold out', started: 'Booking closed' } as const;
@@ -24,9 +24,13 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
   const soldOut = event.seatsAvailable === 0;
   const [startedOverride, setStartedOverride] = useState(false);
   const state: Availability = startedOverride ? 'started' : availability(event);
-  const max = maxTickets(event.seatsAvailable);
+  const max = event.seatsAvailable;
   const pickerId = useId();
-  const [tickets, setTickets] = useState(1);
+  const [quantity, setQuantity] = useState('1');
+  // Bound the size of the dropdown, not the number of tickets.
+  const useDropdown = max <= 100;
+  const tickets = useDropdown ? Math.min(Number(quantity) || 1, max) : Number(quantity);
+  const valid = Number.isSafeInteger(tickets) && tickets >= 1 && tickets <= max;
   const [review, setReview] = useState<number>();
   const [pass, setPass] = useState<BookingDto>();
   const [busy, setBusy] = useState(false);
@@ -41,7 +45,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
       const booking = await bookTickets(event.id, review);
       setPass(booking);
       onSeatsChange?.(event.seatsAvailable - booking.tickets);
-      setTickets(1);
+      setQuantity('1');
     } catch (err) {
       const refusal = explainRefusal(err);
       setOutcome({ kind: 'error', message: refusal.message });
@@ -78,10 +82,10 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
               <label htmlFor={pickerId} className="block text-xs font-medium text-slate-500">
                 Tickets
               </label>
-              <select
+              {useDropdown ? <select
                 id={pickerId}
-                value={Math.min(tickets, max)}
-                onChange={(e) => setTickets(Number(e.target.value))}
+                value={tickets}
+                onChange={(e) => setQuantity(e.target.value)}
                 className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
               >
                 {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
@@ -89,12 +93,25 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
                     {n}
                   </option>
                 ))}
-              </select>
+              </select> : (
+                <input
+                  id={pickerId}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={max}
+                  step={1}
+                  value={quantity}
+                  aria-invalid={!valid}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className="mt-1 w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                />
+              )}
             </div>
-            <div className="ml-auto text-right"><p className="mb-1 text-xs text-slate-600">Total: {formatPrice(event.price * Math.min(tickets, max))}</p><button
+            <div className="ml-auto text-right"><p className="mb-1 text-xs text-slate-600">{valid ? 'Total: ' + formatPrice(event.price * tickets) : 'Enter 1–' + max + ' whole tickets'}</p><button
               type="button"
-              onClick={() => { setOutcome(undefined); setReview(Math.min(tickets, max)); }}
-              disabled={busy}
+              onClick={() => { setOutcome(undefined); setReview(tickets); }}
+              disabled={busy || !valid}
               className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:opacity-60"
             >
               {busy ? 'Booking…' : 'Book'}
