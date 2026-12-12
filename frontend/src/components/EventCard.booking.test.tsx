@@ -13,6 +13,39 @@ async function showCard(event: EventFixture) {
 
 describe('booking from an event card', () => {
   beforeEach(() => storeSession(asha));
+  it('books all 12 available seats and sends the full quantity', async () => {
+    const event = anEvent({ id: 'full', seatsAvailable: 12, price: 25 });
+    let sent;
+    server.use(http.post(`${API}/api/events/full/book`, async ({ request }) => {
+      sent = await request.json();
+      return HttpResponse.json({ booking: { id: 'all', tickets: 12, totalPrice: 300 } });
+    }));
+    const { user, card } = await showCard(event);
+    await user.selectOptions(card.getByLabelText('Tickets'), '12');
+    await user.click(card.getByRole('button', { name: 'Book' }));
+    expect(within(screen.getByRole('dialog')).getByText('₹300.00')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await screen.findByRole('dialog', { name: 'Booking confirmed' });
+    expect(sent).toEqual({ tickets: 12 });
+    expect(card.getByRole('button', { name: 'Sold out' })).toBeDisabled();
+  });
+
+  it('accepts large quantities without building thousands of options and rejects invalid counts', async () => {
+    const { user, card } = await showCard(anEvent({ seatsAvailable: 50000 }));
+    const input = card.getByRole('spinbutton', { name: 'Tickets' });
+    const book = card.getByRole('button', { name: 'Book' });
+    for (const value of ['0', '1.5', '50001']) {
+      await user.clear(input);
+      expect(book).toBeDisabled();
+      await user.type(input, value);
+      expect(book).toBeDisabled();
+    }
+    await user.clear(input);
+    await user.type(input, '50000');
+    await user.click(book);
+    expect(within(screen.getByRole('dialog')).getByText('50000')).toBeVisible();
+  });
+
 
   it('keeps the selected tickets and review open when debounced search returns the same event', async () => {
     const event = anEvent({ seatsAvailable: 5 });
