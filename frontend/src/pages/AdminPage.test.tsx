@@ -22,6 +22,8 @@ describe('Admin page', () => {
 
     renderApp('/admin');
 
+    expect(await screen.findByLabelText('Available seats')).toHaveTextContent('12');
+    expect(screen.getByLabelText('Upcoming events count')).toHaveTextContent('1');
     const row = await rowFor('Rock Night');
     for (const text of ['ROCK-1', 'HITEX', 'Concert', '10 Feb 2099, 7:00 pm', '₹1,500.00', '12']) {
       expect(row.getByText(text)).toBeInTheDocument();
@@ -260,6 +262,7 @@ describe('Admin page', () => {
     expect(await (await rowFor('Rock Night')).findByText('20')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Added 8 seats to Rock Night.');
+    expect(screen.getByLabelText('Available seats')).toHaveTextContent('20');
   });
   it('shows a load error and retries Admin events', async () => {
     let attempts = 0;
