@@ -58,6 +58,7 @@ export function AdminPage() {
 
   return (
     <section>
+      <p className="ah-kicker mb-2">Backstage / Box office</p>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Manage events</h1>
         <button
