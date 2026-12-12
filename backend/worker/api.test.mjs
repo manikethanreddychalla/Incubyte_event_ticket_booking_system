@@ -120,4 +120,44 @@ test('Worker API against isolated D1', async (t) => {
     assert.equal(await seats(), 2);
     assert.equal((await call(path, admin, undefined, 'DELETE')).status, 204);
   });
+
+  await t.test('a failed seat update rolls back the booking', async () => {
+    const { event } = await ok('events', admin, data);
+    await db
+      .prepare(
+        "CREATE TRIGGER fail_change BEFORE UPDATE OF seatsAvailable ON events BEGIN SELECT RAISE(ABORT,'test rollback'); END",
+      )
+      .run();
+    try {
+      assert.equal((await call('events/' + event.id + '/book', token, { tickets: 1 })).status, 500);
+      assert.equal(await seats(), 1);
+      assert.deepEqual((await ok('bookings/me', token)).bookings, []);
+    } finally {
+      await db.prepare('DROP TRIGGER fail_change').run();
+    }
+  });
+  await t.test('started events reject purchases and cancellations', async () => {
+    const [event] = (await ok('events', token)).events;
+    const buy = 'events/' + event.id + '/book';
+    const { booking } = await ok(buy, token, { tickets: 1 });
+    await db
+      .prepare("UPDATE events SET startsAt='2000-01-01T00:00:00.000Z' WHERE id=?")
+      .bind(event.id)
+      .run();
+    for (const response of [
+      await call(buy, token, { tickets: 1 }),
+      await call('bookings/' + booking.id + '/cancel', token, undefined, 'POST'),
+    ]) {
+      assert.equal(response.status, 409);
+      assert.equal((await response.json()).error.code, 'EVENT_STARTED');
+    }
+    assert.equal((await ok('bookings/me', token)).bookings[0].status, 'CONFIRMED');
+  });
+  await t.test('access reflects role changes and removed accounts', async () => {
+    await db.prepare("UPDATE users SET role='USER' WHERE email=?").bind(email).run();
+    assert.equal((await call('events', admin, data)).status, 403);
+    await assert.rejects(seed, /NOT NULL/);
+    await db.prepare('DELETE FROM users WHERE email=?').bind(email).run();
+    assert.equal((await call('events', admin)).status, 401);
+  });
 });
