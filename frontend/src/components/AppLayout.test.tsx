@@ -20,9 +20,9 @@ describe('navbar', () => {
     const nav = within(await screen.findByRole('navigation', { name: /main/i }));
     expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/');
     expect(nav.getByRole('link', { name: 'My Bookings' })).toHaveAttribute('href', '/bookings');
-    expect(nav.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+    expect(nav.queryByRole('link', { name: 'Backstage' })).not.toBeInTheDocument();
     expect(screen.getByText('Asha')).toBeInTheDocument();
-    expect(screen.queryByText('Admin', { selector: '[data-role-badge]' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Administrator', { selector: '[data-role-badge]' })).not.toBeInTheDocument();
   });
 
 
@@ -32,8 +32,8 @@ describe('navbar', () => {
     renderApp('/');
 
     const nav = within(await screen.findByRole('navigation', { name: /main/i }));
-    expect(nav.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
-    expect(screen.getByText('Admin', { selector: '[data-role-badge]' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'Backstage' })).toHaveAttribute('href', '/admin');
+    expect(screen.getByText('Administrator', { selector: '[data-role-badge]' })).toBeInTheDocument();
   });
 
 
@@ -41,6 +41,7 @@ describe('navbar', () => {
     storeSession(asha);
     const { user } = renderApp('/');
 
+    await user.click(await screen.findByRole('button', { name: /account/i }));
     await user.click(await screen.findByRole('button', { name: /log out/i }));
 
     expect(await screen.findByRole('heading', { name: /log in/i })).toBeInTheDocument();
