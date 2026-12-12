@@ -22,7 +22,7 @@ describe('booking from an event card', () => {
     }));
     const { user, card } = await showCard(event);
     await user.selectOptions(card.getByLabelText(/tickets/i), '2');
-    await user.click(screen.getByRole('button', { name: 'Concert', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Concert' }));
     await user.click(card.getByRole('button', { name: 'Book' }));
     await screen.findByText('4 seats left', {}, { timeout: 3000 });
     const review = screen.getByRole('dialog', { name: 'Review booking' });
