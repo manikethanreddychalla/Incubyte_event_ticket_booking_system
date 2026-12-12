@@ -33,6 +33,17 @@ describe('dashboard search', () => {
   });
 
 
+  it('filters using quick category buttons', async () => {
+    const queries = recordSearches();
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Everything' });
+    const button = screen.getByRole('button', { name: 'Concert' });
+    await user.click(button);
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(queries.at(-1)?.get('category')).toBe('CONCERT');
+  });
+
   it('filters by venue', async () => {
     const queries = recordSearches();
     const { user } = renderApp('/');
@@ -50,6 +61,7 @@ describe('dashboard search', () => {
     const { user } = renderApp('/');
     await screen.findByRole('heading', { name: 'Everything' });
 
+    await user.click(screen.getByRole('button', { name: /advanced filters/i }));
     await user.selectOptions(screen.getByLabelText(/^category$/i), 'CONFERENCE');
 
     await screen.findByRole('heading', { name: 'Rock Night' });
@@ -62,6 +74,7 @@ describe('dashboard search', () => {
     const { user } = renderApp('/');
     await screen.findByRole('heading', { name: 'Everything' });
 
+    await user.click(screen.getByRole('button', { name: /advanced filters/i }));
     await user.type(screen.getByLabelText(/^from$/i), '2027-03-01');
     await user.type(screen.getByLabelText(/^to$/i), '2027-03-05');
 
@@ -76,6 +89,7 @@ describe('dashboard search', () => {
     const { user } = renderApp('/');
     await screen.findByRole('heading', { name: 'Everything' });
 
+    await user.click(screen.getByRole('button', { name: /advanced filters/i }));
     await user.type(screen.getByLabelText(/min price/i), '500');
     await user.type(screen.getByLabelText(/max price/i), '1500.50');
 
@@ -91,6 +105,7 @@ describe('dashboard search', () => {
     await screen.findByRole('heading', { name: 'Everything' });
 
     await user.type(screen.getByLabelText(/^name$/i), 'rock');
+    await user.click(screen.getByRole('button', { name: /advanced filters/i }));
     await user.selectOptions(screen.getByLabelText(/^category$/i), 'CONCERT');
     await screen.findByRole('heading', { name: 'Rock Night' });
 
