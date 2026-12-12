@@ -50,12 +50,39 @@ describe('Admin page', () => {
 
       await user.type(form.getByLabelText(/price/i), '10.555');
       await user.type(form.getByLabelText(/seats/i), '2.5');
-      await user.type(form.getByLabelText(/starts at/i), '2000-01-01T10:00');
+      await user.type(form.getByLabelText(/starts at/i), '2000-01-01');
+      await user.selectOptions(form.getByLabelText('Hour'), '10');
+      await user.selectOptions(form.getByLabelText('Minute'), '00');
+      await user.selectOptions(form.getByLabelText('AM/PM'), 'AM');
       await user.click(form.getByRole('button', { name: /create event/i }));
 
       expect(form.getByText('Price must be 0 or more, with at most 2 decimal places')).toBeInTheDocument();
       expect(form.getByText('Seats must be a whole number, 0 or more')).toBeInTheDocument();
       expect(form.getByText('Start must be in the future')).toBeInTheDocument();
+    });
+
+    it.each([['AM', '00'], ['PM', '12']])('converts 12 %s correctly and clears corrected errors', async (period, expectedHour) => {
+      let body: any;
+      server.use(http.post(`${API}/api/events`, async ({request}) => {
+        body = await request.json();
+        return HttpResponse.json({event: anEvent({name: 'Boundary Show'})}, {status: 201});
+      }));
+      const {user, form} = await openCreateForm();
+      await user.click(form.getByRole('button', {name: /create event/i}));
+      await user.type(form.getByLabelText(/code/i), 'BOUNDARY');
+      await user.type(form.getByLabelText(/name/i), 'Boundary Show');
+      await user.type(form.getByLabelText(/venue/i), 'HITEX');
+      await user.selectOptions(form.getByLabelText(/category/i), 'CONCERT');
+      await user.type(form.getByLabelText(/starts at/i), '2099-02-10');
+      await user.selectOptions(form.getByLabelText('Hour'), '12');
+      await user.selectOptions(form.getByLabelText('Minute'), '00');
+      await user.selectOptions(form.getByLabelText('AM/PM'), period);
+      await user.type(form.getByLabelText(/price/i), '100');
+      await user.type(form.getByLabelText(/seats/i), '10');
+      expect(form.queryByText('Price is required')).not.toBeInTheDocument();
+      expect(form.queryByText('Seats is required')).not.toBeInTheDocument();
+      await user.click(form.getByRole('button', {name: /create event/i}));
+      await waitFor(() => expect(body?.startsAt).toBe(`2099-02-10T${expectedHour}:00:00.000+05:30`));
     });
 
     it('creates the event with the code upper-cased and the local start time sent with its offset', async () => {
@@ -72,7 +99,10 @@ describe('Admin page', () => {
       await user.type(form.getByLabelText(/name/i), 'Rock Night');
       await user.type(form.getByLabelText(/venue/i), 'HITEX');
       await user.selectOptions(form.getByLabelText(/category/i), 'CONCERT');
-      await user.type(form.getByLabelText(/starts at/i), '2099-02-10T19:00');
+      await user.type(form.getByLabelText(/starts at/i), '2099-02-10');
+      await user.selectOptions(form.getByLabelText('Hour'), '07');
+      await user.selectOptions(form.getByLabelText('Minute'), '00');
+      await user.selectOptions(form.getByLabelText('AM/PM'), 'PM');
       await user.type(form.getByLabelText(/price/i), '1500.5');
       await user.type(form.getByLabelText(/seats/i), '100');
       await user.click(form.getByRole('button', { name: /create event/i }));
@@ -101,7 +131,10 @@ describe('Admin page', () => {
       await user.type(form.getByLabelText(/name/i), 'Rock Night');
       await user.type(form.getByLabelText(/venue/i), 'HITEX');
       await user.selectOptions(form.getByLabelText(/category/i), 'CONCERT');
-      await user.type(form.getByLabelText(/starts at/i), '2099-02-10T19:00');
+      await user.type(form.getByLabelText(/starts at/i), '2099-02-10');
+      await user.selectOptions(form.getByLabelText('Hour'), '07');
+      await user.selectOptions(form.getByLabelText('Minute'), '00');
+      await user.selectOptions(form.getByLabelText('AM/PM'), 'PM');
       await user.type(form.getByLabelText(/price/i), '100');
       await user.type(form.getByLabelText(/seats/i), '10');
       await user.click(form.getByRole('button', { name: /create event/i }));
@@ -127,7 +160,10 @@ describe('Admin page', () => {
     await user.click((await rowFor('Rock Night')).getByRole('button', { name: /edit/i }));
     const form = within(screen.getByRole('dialog', { name: /edit event/i }));
     expect(form.getByLabelText(/code/i)).toHaveValue('ROCK-1');
-    expect(form.getByLabelText(/starts at/i)).toHaveValue('2099-02-10T19:00');
+    expect(form.getByLabelText(/starts at/i)).toHaveValue('2099-02-10');
+    expect(form.getByLabelText('Hour')).toHaveValue('07');
+    expect(form.getByLabelText('Minute')).toHaveValue('00');
+    expect(form.getByLabelText('AM/PM')).toHaveValue('PM');
     expect(form.queryByLabelText(/seats/i)).not.toBeInTheDocument();
 
     await user.clear(form.getByLabelText(/name/i));
