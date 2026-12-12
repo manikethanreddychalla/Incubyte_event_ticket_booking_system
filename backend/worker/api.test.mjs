@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { build } from 'esbuild';
+import { Miniflare } from 'miniflare';
+
+test('Worker API against isolated D1', async t => {
+  const config = JSON.parse(readFileSync('wrangler.json'));
+  const bundle = await build({ entryPoints:[config.main], bundle:true, format:'esm', write:false });
+  const origin = 'https://ui.example.org';
+  const mf = new Miniflare({
+    modules:true, script:bundle.outputFiles[0].text, compatibilityDate:config.compatibility_date,
+    d1Databases:['DB'], bindings:{ JWT_SECRET:crypto.randomUUID(), CORS_ORIGIN:origin }
+  });
+  t.after(() => mf.dispose());
+  const db = await mf.getD1Database('DB');
+  const sql = readFileSync('migrations/0001_schema.sql','utf8');
+  await db.batch(sql.split('-- statement').map(s => db.prepare(s.trim())));
+  const email = 'admin@example.org', password = crypto.randomUUID();
+  const seed = () => db.prepare(execFileSync(process.execPath,['worker/seed.mjs'],{
+    env:{ADMIN_EMAIL:email, ADMIN_PASSWORD:password}, encoding:'utf8'
+  }).trim()).run();
+  await seed();
+  await seed();
+  const call = (path, token, body, method=body?'POST':'GET', site=origin) =>
+    mf.dispatchFetch('https://api.example.org/api/'+path, {method,
+      headers:{origin:site, authorization:'Bearer '+(token||''),'content-type':'application/json'},
+      body:JSON.stringify(body)});
+  async function ok(...args) {
+    const res = await call(...args);
+    const json = await res.json();
+    assert.ok(res.ok, JSON.stringify(json));
+    return json;
+  }
+  await t.test('CORS and authentication', async () => {
+    assert.equal((await call('events')).status,401);
+    assert.equal((await call('events',null,undefined,'OPTIONS')).headers.get('access-control-allow-origin'),origin);
+    assert.equal((await call('events',null,undefined,'OPTIONS','https://evil.example')).headers.get('access-control-allow-origin'),null);
+    assert.equal((await call('auth/login',null,{email,password:'bad'})).status,401);
+  });
+  const admin = (await ok('auth/login',null,{email,password})).token;
+  const customer = {name:'Test',email:'user@example.org',password,role:'ADMIN'};
+  const {user} = await ok('auth/register',null,customer);
+  assert.equal(user.role,'USER');
+  assert.equal(user.passwordHash,undefined);
+  const token = (await ok('auth/login',null,customer)).token;
+  const data = {code:'T1',name:'Final',venue:'Hall',category:'SPORTS',price:12.34,
+    seatsAvailable:1,startsAt:new Date(Date.now()+86400000).toISOString()};
+  assert.equal((await call('events',token,data)).status,403);
+  const {event} = await ok('events',admin,data);
+  const path = 'events/'+event.id;
+  await t.test('admin changes, filters and validation',async () => {
+    assert.equal((await call('events',admin,data)).status,409);
+    assert.equal((await ok(path,admin,{name:'Finals'},'PUT')).event.name,'Finals');
+    assert.equal((await ok(path+'/add-seats',admin,{seats:1})).event.seatsAvailable,2);
+    assert.equal((await ok('events/search?name=final&minPrice=12.34',token)).events.length,1);
+    assert.equal((await ok('events/search?maxPrice=12',token)).events.length,0);
+    assert.equal((await call(path+'/book',token,{tickets:-1})).status,400);
+  });
+  const seats = async () => (await ok('events',token)).events[0].seatsAvailable;
+  const race = async fn => (await Promise.all(Array.from({length:8},fn))).map(r=>r.status).sort();
+  await t.test('only one concurrent purchase takes the last two seats',async () => {
+    assert.deepEqual(await race(()=>call(path+'/book',token,{tickets:2})),[201,...Array(7).fill(409)]);
+    assert.equal(await seats(),0);
+    assert.equal((await call(path,admin,undefined,'DELETE')).status,409);
+  });
+  await t.test('only the owner can cancel, once',async () => {
+    const {bookings} = await ok('bookings/me',token);
+    assert.equal(bookings.length,1);
+    assert.equal(bookings[0].totalPrice,24.68);
+    assert.equal(bookings[0].event.name,'Finals');
+    assert.deepEqual((await ok('bookings/me',admin)).bookings,[]);
+    const cancel = who => call('bookings/'+bookings[0].id+'/cancel',who,undefined,'POST');
+    assert.equal((await cancel(admin)).status,403);
+    assert.equal(await seats(),0);
+    assert.deepEqual(await race(()=>cancel(token)),[200,...Array(7).fill(409)]);
+    assert.equal(await seats(),2);
+    assert.equal((await call(path,admin,undefined,'DELETE')).status,204);
+  });
+});
