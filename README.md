@@ -86,6 +86,58 @@ npm run test:coverage
 
 The backend's `pretest` script migrates its separate `prisma/test.db`; its coverage command reads `backend/.env.test`, so run `npm test` before `npm run test:coverage` on a new checkout. The frontend uses MSW to stub network responses in tests. A GitHub Actions workflow in `.github/workflows/assessment-check.yml` is provided to exercise a fresh checkout and both suites. **Actual execution evidence:** [test report](docs/test-report.md). Results that have not run must not be counted as passing.
 
+## Cloudflare deployment
+
+[Open EVENTORA](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) · [API health](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) · [Test report](docs/test-report.md)
+
+The live deployment uses commit `c779c6b` on `cloudflare-deployment`. For subsequent releases, preserve the existing Worker JWT secret by omitting `--secrets-file` unless rotating it. Skip initial admin seeding when the admin already exists.
+
+The Cloudflare path serves the existing React build through Workers Static Assets and the API through a separate TypeScript Worker. Express and Prisma remain available for local development. Both APIs use the same validation schemas and booking rules. The Worker uses D1 binding `DB` for `eventora-db`. This migration creates a fresh schema. It does not import Prisma users, bcrypt hashes, events or bookings.
+
+Each sale inserts a booking from a conditional SELECT that checks the event time and inventory and snapshots the price in paise. A trigger debits inventory within that same statement. Cancellation updates only the owner's confirmed booking before the event starts. Its transition trigger credits inventory once. A failed trigger rolls back the statement. Protected requests verify signed JWTs and re-read the account role from D1.
+
+### Local Worker verification
+
+Use Node 22.19+ or Node 24. Run from `backend` after `npm ci`. The Miniflare tests create isolated ephemeral databases. Wrangler local commands use a separate persistent database.
+
+```sh
+npx tsc -p worker
+npm run test:d1
+npx wrangler d1 migrations apply eventora-db --local
+npx wrangler deploy --dry-run
+```
+
+For interactive testing, put a random `JWT_SECRET` of at least 32 characters and `CORS_ORIGIN=http://localhost:5173` in ignored `backend/.dev.vars`. Use `http://localhost:4173` for Vite preview. Run `npx wrangler dev --port 4000` with Express stopped. The existing frontend development URL works unchanged. To seed locally, use the seed commands below with `--local` and separate development credentials.
+
+### Release to the Workers free tier
+
+Confirm the account, workers.dev subdomain and target database first. Supply `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` via the secure environment. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (12+ characters) for seeding. Set `UI_ORIGIN` and `API_ORIGIN` to the full HTTPS origins without trailing slashes. Default service names are `incubyte-event-ticket-booking-system` and `eventora-api`. Use a secret manager for a stable, random `JWT_SECRET` of at least 32 characters. Rotation invalidates sessions. JWTs default to one hour, configurable with `JWT_EXPIRES_IN`. Only the API origin belongs in the frontend build.
+
+Run from the repository root after installing both projects. Review pending migrations before applying. Seed before exposing public registration. The seed preserves an existing admin and rejects collisions with customer emails. It does not reset a password.
+
+```bash
+set -eu
+: "${UI_ORIGIN:?}" "${API_ORIGIN:?}" "${ADMIN_EMAIL:?}" "${ADMIN_PASSWORD:?}" "${JWT_SECRET:?}"
+umask 077
+private=$(mktemp -d)
+trap 'rm -f "$private/seed.sql" "$private/secrets.json"; rmdir "$private"' EXIT
+cd backend
+npx wrangler whoami
+npx wrangler d1 migrations list eventora-db --remote
+node worker/seed.mjs > "$private/seed.sql"
+node -e 'console.log(JSON.stringify({JWT_SECRET:process.env.JWT_SECRET}))' > "$private/secrets.json"
+npx wrangler d1 migrations apply eventora-db --remote
+npx wrangler d1 execute eventora-db --remote --file="$private/seed.sql"
+npx wrangler deploy --var "CORS_ORIGIN:$UI_ORIGIN" --secrets-file "$private/secrets.json"
+curl -fsS "$API_ORIGIN/api/health"
+cd ../frontend
+VITE_API_URL="$API_ORIGIN" npm run build
+../backend/node_modules/.bin/wrangler deploy
+curl -fsS "$UI_ORIGIN/register" > /dev/null
+```
+
+Verify preflight from the allowed origin, login, search, booking, inventory, cancellation and logout on the published URLs. Monitor free-tier CPU and D1 usage, especially password hashing. The Worker uses salted Web Crypto PBKDF2-SHA256 with 100,000 iterations. Local checks cannot establish production CPU consumption. No paid services are required by this configuration.
+
 ## API reference
 
 All paths are relative to the backend origin (default `http://localhost:4000`). Protected routes use `Authorization: Bearer <JWT>`. Responses are JSON except successful deletion (empty 204). Invalid bodies and queries return 400 `VALIDATION_ERROR`. Authentication failures return 401 `UNAUTHENTICATED`, `INVALID_TOKEN`, `TOKEN_EXPIRED` or `ACCOUNT_NOT_FOUND`; admin-only routes return 403 `FORBIDDEN` to non-admins.
@@ -129,7 +181,7 @@ Existing application captures are stored in `docs/screenshots/`.
 
 ## Key decisions and known gaps
 
-- SQLite was chosen to keep local evaluation simple. A deployed multi-instance production service should use a server database (for example PostgreSQL) and retest concurrency under that adapter.
+- SQLite was chosen to keep local evaluation simple. The Cloudflare Worker uses D1 with separate integration and concurrency tests.
 - Only future events appear in `GET /api/events`, including the admin table, so admins cannot use the current UI to edit past events.
 - Historical booked prices are snapshots, and cancellation returns tickets, but the booking records are retained as CANCELLED.
 - Client-stored role controls display only; authorization always happens on the server using the account's current database role.

@@ -2,7 +2,7 @@ name: Assessment verification
 
 on:
   push:
-    branches: [final-assessment-polish, afterhours-ui, main]
+    branches: [final-assessment-polish, afterhours-ui, main, cloudflare-deployment]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +49,9 @@ jobs:
           kill "$API_PID" 2>/dev/null || true
           trap - EXIT
           npm test
+          npx tsc -p worker
+          npm run test:d1
+          npx wrangler deploy --dry-run
           set -o pipefail
           npm run test:coverage 2>&1 | tee /tmp/backend-coverage.log
       - name: Install, build and test frontend with coverage

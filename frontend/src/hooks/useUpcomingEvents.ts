@@ -29,7 +29,8 @@ export function useUpcomingEvents(query = '') {
   }, [api, query]);
 
   useEffect(() => {
-    void load();
+    // Preserve keyed cards and their open dialogs while filters settle.
+    void load({ silent: true });
   }, [load]);
 
   const updateEvent = useCallback((id: string, change: Partial<EventDto>) => {
