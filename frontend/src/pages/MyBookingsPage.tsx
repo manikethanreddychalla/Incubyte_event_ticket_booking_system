@@ -7,6 +7,7 @@ export function MyBookingsPage() {
   const { state, reload, update } = useMyBookings();
   return (
     <section>
+      <p className="ah-kicker mb-2">Your admission passes / 02</p>
       <h1 className="mb-6 text-2xl font-bold">My bookings</h1>
       {state.status === 'loading' && <Loading label="Loading your bookings…" />}
       {state.status === 'error' && (

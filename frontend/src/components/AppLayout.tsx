@@ -17,13 +17,13 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Link
             to="/"
             onClick={close}
-            className="mr-auto rounded text-lg font-bold text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-500"
+            className="ah-brand mr-auto rounded focus-visible:outline-2 focus-visible:outline-indigo-500"
           >
-            Event Tickets
+            EVENTORA.
           </Link>
           <button
             type="button"
@@ -78,7 +78,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8">
         <Outlet />
       </main>
     </div>

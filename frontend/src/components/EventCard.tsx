@@ -48,7 +48,8 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
     }
   }
   return (
-    <article className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <article className="flex flex-col overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <div className="ah-poster" data-category={event.category} aria-hidden="true"><span>LIVE / {event.code}</span></div>
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
           {formatCategory(event.category)}

@@ -1,4 +1,4 @@
-# Event Ticket Booking System
+# Eventora – Event Ticket Booking System
 
 A full-stack, role-based event-ticket booking application built for the Incubyte TDD kata. Users can register, log in, browse and search upcoming events, book available tickets and cancel eligible bookings. Admins can create, edit and delete events, and add seats.
 
