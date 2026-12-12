@@ -19,7 +19,7 @@ A full-stack, role-based event-ticket booking application built for the Incubyte
 
 - Registration and login with USER and ADMIN roles; protected routes and server-side role checks.
 - Upcoming events dashboard with name, venue, category, date and price filters.
-- Ticket booking with current availability, event-start and integer ticket-count rules.
+- Book any whole number of tickets up to current availability. Above 100 available seats, enter a quantity directly. Booking and cancellation controls expire when the event starts, even with a confirmation dialog open.
 - My Bookings view, newest first, with cancellation confirmation and seat restoration.
 - Admin event CRUD, unique event codes, seat additions and friendly API refusal states.
 - Responsive navigation, loading, empty and retryable error states, form validation and keyboard dismissal of dialogs.
@@ -90,7 +90,7 @@ The backend's `pretest` script migrates its separate `prisma/test.db`; its cover
 
 [Open EVENTORA](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) · [API health](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) · [Test report](docs/test-report.md)
 
-The live deployment uses commit `c779c6b` on `cloudflare-deployment`. For subsequent releases, preserve the existing Worker JWT secret by omitting `--secrets-file` unless rotating it. Skip initial admin seeding when the admin already exists.
+See the [verification report](docs/test-report.md) for the latest live observations. For subsequent releases, preserve the existing Worker JWT secret by omitting `--secrets-file` unless rotating it. Skip initial admin seeding when the admin already exists.
 
 The Cloudflare path serves the existing React build through Workers Static Assets and the API through a separate TypeScript Worker. Express and Prisma remain available for local development. Both APIs use the same validation schemas and booking rules. The Worker uses D1 binding `DB` for `eventora-db`. This migration creates a fresh schema. It does not import Prisma users, bcrypt hashes, events or bookings.
 
@@ -122,7 +122,7 @@ The Worker validates the signature with Google's public keys and checks the issu
 
 ### Release to the Workers free tier
 
-Confirm the account, workers.dev subdomain and target database first. Supply `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` via the secure environment. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (12+ characters) for seeding. Set `UI_ORIGIN` and `API_ORIGIN` to the full HTTPS origins without trailing slashes. Default service names are `incubyte-event-ticket-booking-system` and `eventora-api`. Use a secret manager for a stable, random `JWT_SECRET` of at least 32 characters. Rotation invalidates sessions. JWTs default to one hour, configurable with `JWT_EXPIRES_IN`. Only the API origin belongs in the frontend build.
+Confirm the account, workers.dev subdomain and target database first. Supply `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` via the secure environment. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (12+ characters) for seeding. Set `UI_ORIGIN` and `API_ORIGIN` to the full HTTPS origins without trailing slashes. Default service names are `incubyte-event-ticket-booking-system` and `eventora-api`. Use a secret manager for a stable, random `JWT_SECRET` of at least 32 characters. Rotation invalidates sessions. JWTs default to one hour, configurable with `JWT_EXPIRES_IN`. The frontend build takes the API origin and optional public Google client ID. Keep credentials and signing secrets on the server.
 
 Run from the repository root after installing both projects. Review pending migrations before applying. Seed before exposing public registration. The seed preserves an existing admin and rejects collisions with customer emails. It does not reset a password.
 
@@ -139,10 +139,10 @@ node worker/seed.mjs > "$private/seed.sql"
 node -e 'console.log(JSON.stringify({JWT_SECRET:process.env.JWT_SECRET}))' > "$private/secrets.json"
 npx wrangler d1 migrations apply eventora-db --remote
 npx wrangler d1 execute eventora-db --remote --file="$private/seed.sql"
-npx wrangler deploy --var "CORS_ORIGIN:$UI_ORIGIN" --secrets-file "$private/secrets.json"
+npx wrangler deploy --var "CORS_ORIGIN:$UI_ORIGIN" ${GOOGLE_CLIENT_ID:+--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"} --secrets-file "$private/secrets.json"
 curl -fsS "$API_ORIGIN/api/health"
 cd ../frontend
-VITE_API_URL="$API_ORIGIN" npm run build
+VITE_API_URL="$API_ORIGIN" VITE_GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}" npm run build
 ../backend/node_modules/.bin/wrangler deploy
 curl -fsS "$UI_ORIGIN/register" > /dev/null
 ```
@@ -157,6 +157,7 @@ All paths are relative to the backend origin (default `http://localhost:4000`). 
 | --- | --- | --- | --- | --- |
 | GET | `/api/health` | Public | 200 `{status:"ok"}` | — |
 | POST | `/api/auth/register` | Public | 201 `{user}` | 400 VALIDATION_ERROR; 409 EMAIL_TAKEN |
+| POST | `/api/auth/google` | Public, Worker only | 200 `{token,user}` | Requires Google credential and password for initial linking to a password account. Returns 503 if disabled. |
 | POST | `/api/auth/login` | Public | 200 `{token,user}` | 400 VALIDATION_ERROR; 401 INVALID_CREDENTIALS |
 | GET | `/api/events` | User | 200 `{events}` | 401 auth codes |
 | GET | `/api/events/search` | User | 200 `{events}` | 400 VALIDATION_ERROR |
@@ -176,7 +177,9 @@ Errors use `{"error":{"code":"VALIDATION_ERROR","message":"..."}}`. Malformed JS
 
 ## Screenshots
 
-Existing application captures are stored in `docs/screenshots/`.
+The dashboard, booking and admin views use local sample data. The public login and registration captures show the password flow.
+
+![Dashboard with twelve tickets selected](docs/screenshots/dashboard.png)
 
 | Dashboard and search | Booking flow |
 | --- | --- |

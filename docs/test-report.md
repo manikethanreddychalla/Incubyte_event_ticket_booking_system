@@ -1,4 +1,28 @@
-# Cloudflare migration verification
+# Assessment verification, 12 December 2026
+
+The [fresh checkout run at 06b8ecf](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/49021556870) passed, including the Express browser journey. Local builds and Worker type checking passed. Local coverage runs produced these results.
+
+| Suite | Passed | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Express / Jest | 135/135 | 99.42% | 94.59% | 100% | 99.36% |
+| React / Vitest | 84/84 | 96.44% | 88.96% | 95.85% | 97.79% |
+| Worker / local D1 | 13/13 including two parent tests | — | — | — | — |
+| Playwright customer journey | 1/1 | — | — | — | — |
+
+D1 ran 11 subtests covering concurrent inventory changes, authorization, rollback, event start and Google authentication with test keys. Worker coverage was not measured. The local browser journey checked registration, login, authorization, search, booking, persisted inventory, cancellation, logout and mobile width. A separate local screenshot session confirmed a 12-ticket booking.
+
+## Regression evidence
+
+- Two quantity tests failed at `eb9f0fe`. All 11 EventCard tests passed after `0149ad0` removed the ten-ticket cap and added direct entry for large inventories.
+- Three open-page expiry tests failed at `563badf`. After `71eb2ac`, all 24 focused tests passed. Booking and cancellation dialogs close at event start. The API still checks eligibility independently.
+
+## Live check
+
+The [API health endpoint](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) returned OK. The [public UI](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) served `index-B7FM04zt.js` on login and registration. Neither displayed the Google button. The recorded Google build used `index-DFKMHkkX.js`. Check the active Cloudflare deployment and client IDs before testing real Google consent. The branch changes have not been deployed.
+
+---
+
+# Earlier Cloudflare migration verification
 
 On 2026-12-12 UTC, branch `cloudflare-deployment` started from `10d9317`. The [initial CI run](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/48999157627) failed in the backend step. The missing Wrangler configuration was independently reproduced locally before adding the binding.
 
