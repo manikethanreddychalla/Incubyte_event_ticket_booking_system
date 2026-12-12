@@ -2,7 +2,7 @@ name: Assessment verification
 
 on:
   push:
-    branches: [final-assessment-polish, afterhours-ui]
+    branches: [final-assessment-polish, afterhours-ui, main]
   workflow_dispatch:
 
 permissions:
