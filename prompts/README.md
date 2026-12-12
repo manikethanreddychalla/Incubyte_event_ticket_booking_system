@@ -23,7 +23,7 @@ prompts/
 | `hark-planning/2026-12-10.jsonl` | Hark (planning/review chat) | 2026-12-10 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
-| `chatgpt/share-links.md` | ChatGPT | — | To be added by the candidate |
+| `chatgpt/share-links.md` | ChatGPT | — | One candidate-provided share link added; verify public access and completeness |
 | `codex/*.jsonl` | Codex | — | To be added by the candidate |
 
 ## Hark sessions
