@@ -23,7 +23,7 @@ export function AppLayout() {
             onClick={close}
             className="ah-brand mr-auto rounded focus-visible:outline-2 focus-visible:outline-indigo-500"
           >
-            AFTERHOURS.
+            EVENTORA.
           </Link>
           <button
             type="button"
