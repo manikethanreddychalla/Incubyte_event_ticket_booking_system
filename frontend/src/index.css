@@ -66,3 +66,33 @@
 button.bg-indigo-600, a.bg-indigo-600 { color: #141613; }
 .fixed.inset-0 { background-color: #000b; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Responsive inventory and restrained interaction motion. */
+.ah-logo { display:inline-grid; place-items:center; width:2rem; height:2rem; border-radius:.45rem; background:#f2b544; color:#141613; font-size:1.3rem; }
+.ah-nav-link { transition:background .18s,color .18s; }
+.ah-metric,.ah-interactive { transition:transform .2s,border-color .2s,box-shadow .2s; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .ah-interactive:hover,.ah-metric:hover { transform:translateY(-3px); box-shadow:0 8px 24px #0003; }
+ .ah-interactive:hover .ah-poster::before { transform:scale(1.05); }
+}
+.ah-poster::before { transition:transform .3s; }
+.ah-enter { animation:ah-enter .2s ease-out both; }
+@keyframes ah-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.ah-skeleton { background:linear-gradient(100deg,#20231f 25%,#30352e 50%,#20231f 75%); background-size:200% 100%; animation:ah-shimmer 1.5s linear infinite; }
+@keyframes ah-shimmer { to { background-position:-200% 0; } }
+.ah-inventory table,.ah-inventory tbody { display:block; }
+.ah-inventory thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.ah-inventory tbody { display:grid; gap:.75rem; }
+.ah-inventory tbody > tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem .75rem; border:1px solid #41473e; border-radius:.8rem; background:#20231f; padding:1rem; }
+.ah-inventory tbody > tr > :is(th,td) { padding:0; text-align:left; overflow-wrap:anywhere; white-space:normal; }
+.ah-inventory tbody > tr > th { grid-column:1/-1; font-size:1.1rem; }
+.ah-inventory tbody > tr > td:nth-child(2) { color:#f2b544; }
+.ah-inventory tbody > tr > td:nth-child(6)::before { content:"Price · "; color:#b0b8aa; }
+.ah-inventory tbody > tr > td:nth-child(7)::before { content:"Seats · "; color:#b0b8aa; }
+.ah-inventory tbody > tr > td:last-child { grid-column:1/-1; border-top:1px dashed #41473e; padding-top:.6rem; display:flex; flex-wrap:wrap; gap:.5rem; }
+.ah-inventory tbody > tr > td:last-child button { border:1px solid #41473e; padding:.45rem .7rem; }
+@media(min-width:800px) {
+ .ah-inventory tbody > tr { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .ah-inventory tbody > tr > th { grid-column:span 2; }
+}
+@media(prefers-reduced-motion:reduce) { .ah-enter,.ah-skeleton { animation:none; } .ah-interactive,.ah-metric,.ah-poster::before { transition:none; } }
