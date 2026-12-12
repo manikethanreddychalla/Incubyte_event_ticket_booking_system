@@ -20,22 +20,46 @@ type Props = {
 export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSubmit }: Props) {
   const withSeats = mode === 'create';
   const [values, setValues] = useState(initial);
+  const [date, setDate] = useState(initial.startsAt.split('T')[0] ?? '');
+  const initialHour = Number(initial.startsAt.slice(11, 13));
+  const [hour, setHour] = useState(initial.startsAt ? String(initialHour % 12 || 12).padStart(2, '0') : '');
+  const [minute, setMinute] = useState(initial.startsAt ? initial.startsAt.slice(14, 16) : '');
+  const [period, setPeriod] = useState(initial.startsAt && initialHour >= 12 ? 'PM' : 'AM');
   const [errors, setErrors] = useState<Partial<Record<EventField, string>>>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  const set = (field: EventField) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setValues((v) => ({ ...v, [field]: e.target.value }));
+  function clearError(field: EventField) {
+    setErrors((previous) => ({ ...previous, [field]: undefined }));
+    setFormError(undefined);
+  }
+
+  const set = (field: EventField) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = e.target.value;
+    setValues((v) => ({ ...v, [field]: value }));
+    clearError(field);
+  };
+
+  function changeTime(setPart: (value: string) => void) {
+    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      setPart(e.target.value);
+      clearError('startsAt');
+    };
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const next = validateEventForm(values, { withSeats });
+    const startsAt = date && hour && minute
+      ? `${date}T${String(Number(hour) % 12 + (period === 'PM' ? 12 : 0)).padStart(2, '0')}:${minute}`
+      : '';
+    const submitted = { ...values, startsAt };
+    const next = validateEventForm(submitted, { withSeats });
     setErrors(next);
     setFormError(undefined);
     if (hasErrors(next)) return;
     setBusy(true);
     try {
-      await onSubmit(values);
+      await onSubmit(submitted);
     } catch (err) {
       showServerError(err);
     } finally {
@@ -77,7 +101,15 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
             error={errors.category}
             options={[{ value: '', label: 'Choose…' }, ...categoryOptions]}
           />
-          <TextField label="Starts at" type="datetime-local" value={values.startsAt} onChange={set('startsAt')} error={errors.startsAt} />
+          <TextField label="Starts at (date)" type="date" value={date} onChange={changeTime(setDate)} error={errors.startsAt} />
+          <fieldset className="min-w-0">
+            <legend className="mb-1 text-sm font-medium text-slate-700">Event time (local)</legend>
+            <div className="grid grid-cols-3 gap-2">
+              <SelectField label="Hour" value={hour} onChange={changeTime(setHour)} options={[{value: '', label: 'HH'}, ...Array.from({length: 12}, (_, i) => { const value = String(i + 1).padStart(2, '0'); return {value, label: value}; })]} />
+              <SelectField label="Minute" value={minute} onChange={changeTime(setMinute)} options={[{value: '', label: 'MM'}, ...Array.from({length: 60}, (_, i) => { const value = String(i).padStart(2, '0'); return {value, label: value}; })]} />
+              <SelectField label="AM/PM" value={period} onChange={changeTime(setPeriod)} options={[{value: 'AM', label: 'AM'}, {value: 'PM', label: 'PM'}]} />
+            </div>
+          </fieldset>
           <TextField label="Price (₹)" inputMode="decimal" value={values.price} onChange={set('price')} error={errors.price} />
           {withSeats && (
             <TextField label="Seats" inputMode="numeric" value={values.seatsAvailable} onChange={set('seatsAvailable')} error={errors.seatsAvailable} />
