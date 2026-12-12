@@ -1,3 +1,4 @@
+import { googleLogin } from './google';
 import { ZodError } from 'zod';
 import { AppError, ForbiddenError, NotFoundError, ValidationError } from '../src/lib/errors';
 import { authenticate, login, register, type Env } from './auth';
@@ -16,6 +17,7 @@ async function route(req: Request, env: Env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (path === 'GET /api/health') return json({ status: 'ok' });
   if (path === 'POST /api/auth/register') return json(await register(env, await body()), 201);
+  if (path === 'POST /api/auth/google') return json(await googleLogin(env, await body()));
   if (path === 'POST /api/auth/login') return json(await login(env, await body()));
   const user = await authenticate(env, req);
   if (path === 'GET /api/events') return json(await search(db, {}));

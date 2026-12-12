@@ -109,6 +109,17 @@ npx wrangler deploy --dry-run
 
 For interactive testing, put a random `JWT_SECRET` of at least 32 characters and `CORS_ORIGIN=http://localhost:5173` in ignored `backend/.dev.vars`. Use `http://localhost:4173` for Vite preview. Run `npx wrangler dev --port 4000` with Express stopped. The existing frontend development URL works unchanged. To seed locally, use the seed commands below with `--local` and separate development credentials.
 
+### Optional Google Sign-In for customers
+
+This integration uses Google Identity Services with the Cloudflare Worker. The local Express API continues to support email and password. With no Google client configured, the UI skips the Google script and the Worker rejects Google login.
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure branding and audience. For an external app in testing, add the intended test accounts.
+2. Create a **Web application** OAuth client. Set the authorized JavaScript origin to `https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev`. Add `http://localhost:5173` for Vite development if needed. The popup callback requires no redirect URI or client secret.
+3. Apply D1 migration `0002_google.sql` before enabling sign-in. Set `GOOGLE_CLIENT_ID` in the Worker and `VITE_GOOGLE_CLIENT_ID` at frontend build time to the same public client ID. For local testing use `backend/.dev.vars`, `frontend/.env` and Wrangler on port 4000. For an existing deployment add `--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"` alongside the CORS variable on every Worker deploy and prefix the UI build with `VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"`.
+4. Try both auth pages. A new verified Google identity gets a customer account. Matching password accounts must enter their existing password and choose **Link Google account**. This keeps their user ID, bookings and password login. Admins must use email and password. Google-only accounts have no usable password.
+
+The Worker validates the signature with Google's public keys and checks the issuer, client, expiration, subject and verified email. Returning users are matched by Google subject. Only the EVENTORA session is stored in local storage. The automated tests use generated signing keys and a simulated Google SDK. A live Google account is needed to verify the popup and consent flow.
+
 ### Release to the Workers free tier
 
 Confirm the account, workers.dev subdomain and target database first. Supply `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` via the secure environment. Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (12+ characters) for seeding. Set `UI_ORIGIN` and `API_ORIGIN` to the full HTTPS origins without trailing slashes. Default service names are `incubyte-event-ticket-booking-system` and `eventora-api`. Use a secret manager for a stable, random `JWT_SECRET` of at least 32 characters. Rotation invalidates sessions. JWTs default to one hour, configurable with `JWT_EXPIRES_IN`. Only the API origin belongs in the frontend build.

@@ -5,11 +5,12 @@ import { hashPassword } from './password.mjs';
 
 export type Env = {
   DB: D1Database;
+  GOOGLE_CLIENT_ID?: string;
   JWT_SECRET: string;
   CORS_ORIGIN: string;
   JWT_EXPIRES_IN?: string;
 };
-type User = { id: string; role: string; email: string; name: string };
+export type User = { id: string; role: string; email: string; name: string };
 const encoder = new TextEncoder();
 function secret(env: Env) {
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) throw Error('Missing signing key');
@@ -27,16 +28,27 @@ export async function register(env: Env, body: unknown) {
 }
 export async function login(env: Env, body: unknown) {
   const input = loginSchema.parse(body);
-  const row = await env.DB.prepare('SELECT * FROM users WHERE email=?')
+  const row = await env.DB.prepare(
+    'SELECT id,email,name,role,passwordHash FROM users WHERE email=?',
+  )
     .bind(input.email)
     .first<User & { passwordHash: string }>();
-  const candidate = await hashPassword(input.password, row?.passwordHash.split(':')[0]);
-  if (
-    !row ||
-    !crypto.subtle.timingSafeEqual(encoder.encode(candidate), encoder.encode(row.passwordHash))
-  )
+  const valid = await matches(input.password, row?.passwordHash ?? '!');
+  if (!row || !valid)
     throw new UnauthorizedError('INVALID_CREDENTIALS', 'Email or password is incorrect');
   const { passwordHash, ...user } = row;
+  return issueSession(env, user);
+}
+
+export async function matches(password: string, stored: string) {
+  const candidate = await hashPassword(password, stored.split(':')[0]);
+  return (
+    stored.length === candidate.length &&
+    crypto.subtle.timingSafeEqual(encoder.encode(candidate), encoder.encode(stored))
+  );
+}
+
+export async function issueSession(env: Env, user: User) {
   const token = await new SignJWT({ role: user.role })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(user.id)
