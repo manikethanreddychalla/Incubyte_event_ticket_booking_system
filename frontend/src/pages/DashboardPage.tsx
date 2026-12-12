@@ -15,7 +15,7 @@ export function DashboardPage() {
   const filterErrors = invalidFilters ? fieldErrorsFrom(state.message, FILTER_FIELDS) : { byField: {}, other: [] };
   return (
     <section>
-      <h1 className="mb-6 text-2xl font-bold">Upcoming events</h1>
+      <div className="ah-hero"><p className="ah-kicker">The live experience / 01</p><h1 className="font-bold">Upcoming events</h1><p className="max-w-sm text-slate-600">Discover the moments worth showing up for.</p></div>
       <SearchFilters filters={filters} errors={filterErrors.byField} onChange={setFilters} />
       {state.status === 'loading' && <Loading label="Loading events…" />}
       {invalidFilters && (
@@ -32,7 +32,7 @@ export function DashboardPage() {
         </EmptyState>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {state.events.map((event) => (
             <EventCard
               key={event.id}
