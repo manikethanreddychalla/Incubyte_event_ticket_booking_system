@@ -5,3 +5,6 @@ coverage/
 *.db
 *.db-journal
 .DS_Store
+
+.wrangler/
+.dev.vars*
