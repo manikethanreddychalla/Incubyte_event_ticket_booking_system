@@ -1,3 +1,4 @@
+import { useEventStarted } from '../hooks/useEventStarted';
 import { Notice } from './Notice';
 import { useState } from 'react';
 import type { MyBookingDto } from '../api/types';
@@ -22,13 +23,14 @@ type Notice = { kind: 'success' | 'error'; message: string };
 
 export function BookingRow({ booking, onChange }: Props) {
   const [startedOverride, setStartedOverride] = useState(false);
-  const started = startedOverride || new Date(booking.event.startsAt) <= new Date();
+  const started = useEventStarted(booking.event.startsAt) || startedOverride;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>();
   const cancelBooking = useCancelBooking();
 
   async function cancel() {
+    if (busy || !isCancellable(booking)) return;
     setBusy(true);
     try {
       const updated = await cancelBooking(booking.id);
@@ -96,7 +98,7 @@ export function BookingRow({ booking, onChange }: Props) {
         </div>
       )}
       {notice && <Notice kind={notice.kind} message={notice.message} className="mt-3" />}
-      {confirming && (
+      {confirming && !started && (
         <ConfirmDialog
           title="Cancel this booking?"
           confirmLabel="Yes, cancel"

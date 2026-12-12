@@ -1,3 +1,4 @@
+import { useEventStarted } from '../hooks/useEventStarted';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { Dialog } from './Dialog';
@@ -23,7 +24,8 @@ type Props = {
 export function EventCard({ event, onSeatsChange, onStale }: Props) {
   const soldOut = event.seatsAvailable === 0;
   const [startedOverride, setStartedOverride] = useState(false);
-  const state: Availability = startedOverride ? 'started' : availability(event);
+  const started = useEventStarted(event.startsAt);
+  const state: Availability = started || startedOverride ? 'started' : availability(event);
   const max = event.seatsAvailable;
   const pickerId = useId();
   const [quantity, setQuantity] = useState('1');
@@ -38,7 +40,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
   const bookTickets = useBookTickets();
 
   async function book() {
-    if (busy || review === undefined) return;
+    if (busy || review === undefined || availability(event) !== 'open') return;
     setBusy(true);
     setOutcome(undefined);
     try {
@@ -127,7 +129,7 @@ export function EventCard({ event, onSeatsChange, onStale }: Props) {
           </button>
         )}
       </div>
-      {review !== undefined && createPortal(
+      {review !== undefined && state === 'open' && createPortal(
         <Dialog title="Review booking" onClose={() => { if (!busy) setReview(undefined); }}>
           <div className="space-y-4">
             <p className="text-sm text-slate-600">Check your event and ticket quantity before confirming.</p>
