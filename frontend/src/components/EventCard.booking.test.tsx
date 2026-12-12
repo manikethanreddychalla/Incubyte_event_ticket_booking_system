@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { anEvent, asha, storeSession, type EventFixture } from '../test/fixtures';
 import { API, server } from '../test/server';
 import { renderApp } from '../test/renderApp';
@@ -13,6 +13,21 @@ async function showCard(event: EventFixture) {
 
 describe('booking from an event card', () => {
   beforeEach(() => storeSession(asha));
+
+  it('keeps the selected tickets and review open when debounced search returns the same event', async () => {
+    const event = anEvent({ seatsAvailable: 5 });
+    server.use(http.get(`${API}/api/events/search`, async () => {
+      await delay(100);
+      return HttpResponse.json({ events: [{ ...event, seatsAvailable: 4 }] });
+    }));
+    const { user, card } = await showCard(event);
+    await user.selectOptions(card.getByLabelText(/tickets/i), '2');
+    await user.click(screen.getByRole('button', { name: 'Concert', exact: true }));
+    await user.click(card.getByRole('button', { name: 'Book' }));
+    await screen.findByText('4 seats left', {}, { timeout: 3000 });
+    const review = screen.getByRole('dialog', { name: 'Review booking' });
+    expect(within(review).getByText('2')).toBeInTheDocument();
+  });
 
   it('offers 1 up to the seats left, never more', async () => {
     const { card } = await showCard(anEvent({ seatsAvailable: 3 }));
