@@ -34,6 +34,18 @@ describe('My Bookings page', () => {
   });
 
 
+  it('filters the wallet by booking status', async () => {
+    serveBookings([aBooking({id:'b1'}, {name:'Active Show'}), aBooking({id:'b2',status:'CANCELLED'}, {name:'Cancelled Show'})]);
+    const {user} = renderApp('/bookings');
+    await screen.findByRole('heading', {name:'Active Show'});
+    await user.click(screen.getByRole('button', {name:/^cancelled 1$/i}));
+    expect(screen.queryByRole('heading', {name:'Active Show'})).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', {name:'Cancelled Show'})).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:/^confirmed 1$/i}));
+    expect(screen.getByRole('heading', {name:'Active Show'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading', {name:'Cancelled Show'})).not.toBeInTheDocument();
+  });
+
   it('shows an empty state with a way to the events', async () => {
     serveBookings([]);
 
@@ -53,7 +65,9 @@ describe('My Bookings page', () => {
 
     renderApp('/bookings');
 
-    const [upcoming, cancelled, started] = await screen.findAllByRole('article');
+    const [upcoming, started, cancelled] = await screen.findAllByRole('article');
+    expect(within(started).getByRole('heading', {name: 'Started'})).toBeInTheDocument();
+    expect(within(cancelled).getByRole('heading', {name: 'Already Cancelled'})).toBeInTheDocument();
     expect(within(upcoming).getByRole('button', { name: /cancel booking/i })).toBeInTheDocument();
     expect(within(cancelled).queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
     expect(within(started).queryByRole('button', { name: /cancel/i })).not.toBeInTheDocument();
@@ -153,7 +167,7 @@ describe('My Bookings page', () => {
     await user.click(within(await screen.findByRole('article')).getByRole('button', { name: /cancel booking/i }));
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(screen.getByText('Confirmed')).toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('Confirmed')).toBeInTheDocument();
   });
 
 });
