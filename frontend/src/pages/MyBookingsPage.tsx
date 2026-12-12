@@ -27,9 +27,9 @@ export function MyBookingsPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2">{['ALL','CONFIRMED','CANCELLED'].map(status => <button type="button" key={status} aria-pressed={filter === status} onClick={() => setFilter(status)} className={`rounded-lg border border-slate-200 p-3 text-left ${filter === status ? 'bg-indigo-50' : 'bg-white'}`}><span className="block text-xs text-slate-600">{status === 'ALL' ? 'All bookings' : status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}</span><strong className="text-2xl">{state.bookings.filter(b => status === 'ALL' || b.status === status).length}</strong></button>)}</div>
           {!state.bookings.some(b => filter === 'ALL' || b.status === filter) && <EmptyState>No bookings with this status.</EmptyState>}
-          {state.bookings.filter(b => filter === 'ALL' || b.status === filter).map((booking) => (
+          <div className="grid items-start gap-4 md:grid-cols-2">{state.bookings.filter(b => filter === 'ALL' || b.status === filter).sort((a,b) => Number(b.status === 'CONFIRMED') - Number(a.status === 'CONFIRMED')).map((booking) => (
             <BookingRow key={booking.id} booking={booking} onChange={(change) => update(booking.id, change)} />
-          ))}
+          ))}</div>
         </div>
       )}
     </section>
