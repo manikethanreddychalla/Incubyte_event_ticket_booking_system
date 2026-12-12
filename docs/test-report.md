@@ -1,3 +1,38 @@
+# Cloudflare migration verification
+
+On 2026-12-12 UTC, branch `cloudflare-deployment` started from `10d9317`. The [initial CI run](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/48999157627) failed in the backend step. The missing Wrangler configuration was independently reproduced locally before adding the binding.
+
+## Local results
+
+The application code through `a52ff52` and additional D1 tests at `2650364` were exercised with Node 24.22.3, Wrangler 4.173.1 and local D1. Jest and Vitest coverage apply to their respective source trees. The Worker is tested separately with Miniflare and has no measured coverage percentage.
+
+| Suite | Passed | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Express/Prisma and binding contract (Jest) | 135/135 | 99.42% | 94.59% | 100% | 99.36% |
+| React (Vitest) | 73/73 | 96.65% | 89.70% | 95.92% | 97.69% |
+| Worker/D1 (node:test) | 8/8 including parent | — | — | — | — |
+
+- The Worker suite includes seven subtests under one parent. Eight simultaneous requests for the last two seats yielded one 201 and seven 409 responses. Eight owner cancellations yielded one 200 and seven 409 responses. A different user received 403. Inventory went from two to zero to two.
+- A forced trigger failure left inventory and booking history unchanged. Started events rejected both operations. Tests also covered CORS, auth, role changes, account deletion, admin CRUD, filtering, validation, repeated seed and seed collision.
+- Playwright 1.51.1 with system Chromium 156 reproduced the detached confirmation button on Express. After rebuilding, the unchanged customer journey passed once against Express/SQLite and once against Wrangler/local D1. Each checked registration, login, permissions, filtered search, two tickets, the confirmation dialog, persisted inventory (5 → 3 → 5), cancellation, logout and mobile login width.
+- Express and React builds, Worker type checking, local Wrangler migration, local admin seeding and both deployment dry runs passed. No remote migration, production seed, live URL or free-tier CPU verification is claimed.
+
+## Test-first history
+
+| Contract or regression | Implementation |
+| --- | --- |
+| `0b2859f` D1 binding | `ba29978` |
+| `c87ead1` delayed search removes review | `56e3333` |
+| `a65ddec` Worker API and races | `a52ff52` |
+
+The Worker suite initially failed at the missing entry point. The green commit also adapted its runtime setup for Miniflare 5. The additional rollback, time and account checks in `2650364` characterize existing behavior.
+
+## Fresh-clone CI
+
+[GitHub Actions run 49001824403](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/49001824403) passed on `2650364c8faa28f7c0701592638d2cd703b4faf2` using Ubuntu 24.04 and Node 22. This included the Worker checks and Express-backed Playwright journey. The Wrangler-backed browser run was performed locally.
+
+---
+
 # Test report — verified fresh-clone run
 
 **Execution date:** 2026-12-11 UTC (2026-12-12 IST)  
