@@ -1,0 +1,10 @@
+{
+  "name": "eventora-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "eventora-db",
+    "database_id": "ee9288bc-1bfa-46ff-b238-ab4677694926"
+  }]
+}
