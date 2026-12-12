@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { activeFilterLabels, emptyFilters, type Filters } from '../lib/search';
 import { categoryOptions } from '../lib/categories';
 import { SelectField } from './SelectField';
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export function SearchFilters({ filters, errors = {}, onChange }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const showAdvanced = expanded || Boolean(errors.from || errors.to || errors.minPrice || errors.maxPrice || errors.category);
   const set = (field: keyof Filters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...filters, [field]: e.target.value });
 
@@ -18,14 +21,17 @@ export function SearchFilters({ filters, errors = {}, onChange }: Props) {
 
   return (
     <form role="search" aria-label="Filter events" onSubmit={(e) => e.preventDefault()} className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="col-span-2 lg:col-span-1">
           <TextField label="Name" placeholder="Search by name" value={filters.name} onChange={set('name')} error={errors.name} />
         </div>
         <div className="col-span-2 sm:col-span-1">
           <TextField label="Venue" placeholder="Any venue" value={filters.venue} onChange={set('venue')} error={errors.venue} />
         </div>
-        <div className="col-span-2 sm:col-span-1">
+        <button type="button" aria-expanded={showAdvanced} onClick={() => setExpanded(v => !v)} className="self-end rounded-lg border border-slate-200 px-4 py-2.5 text-sm">Advanced filters {showAdvanced ? "−" : "+"}</button>
+      </div>
+      <div hidden={!showAdvanced} className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-4">
           <SelectField
           label="Category"
           value={filters.category}
