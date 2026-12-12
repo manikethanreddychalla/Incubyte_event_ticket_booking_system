@@ -13,8 +13,8 @@ const actionClass =
 
 export function AdminEventsTable({ events, onEdit, onAddSeats, onDelete }: Props) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
+    <div className="ah-inventory rounded-2xl">
+      <table className="w-full text-sm">
         <caption className="sr-only">Upcoming events</caption>
         <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
           <tr>
@@ -32,7 +32,7 @@ export function AdminEventsTable({ events, onEdit, onAddSeats, onDelete }: Props
         </thead>
         <tbody className="divide-y divide-slate-100">
           {events.map((event) => (
-            <tr key={event.id} className="align-middle">
+            <tr key={event.id} className="ah-inventory-row align-middle">
               <th scope="row" className="px-4 py-3 text-left font-semibold text-slate-900">
                 {event.name}
               </th>
@@ -40,9 +40,9 @@ export function AdminEventsTable({ events, onEdit, onAddSeats, onDelete }: Props
               <td className="px-4 py-3">{event.venue}</td>
               <td className="px-4 py-3">{formatCategory(event.category)}</td>
               <td className="whitespace-nowrap px-4 py-3">{formatDateTime(event.startsAt)}</td>
-              <td className="whitespace-nowrap px-4 py-3 text-right">{formatPrice(event.price)}</td>
+              <td className="px-4 py-3 text-right">{formatPrice(event.price)}</td>
               <td className="px-4 py-3 text-right">{event.seatsAvailable}</td>
-              <td className="whitespace-nowrap px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right">
                 <button type="button" aria-label={`Edit ${event.name}`} onClick={() => onEdit(event)} className={`${actionClass} text-indigo-700`}>
                   Edit
                 </button>
