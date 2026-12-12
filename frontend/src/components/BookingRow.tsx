@@ -52,7 +52,7 @@ export function BookingRow({ booking, onChange }: Props) {
   }
   const ticketWord = booking.tickets === 1 ? 'ticket' : 'tickets';
   return (
-    <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <article className="ah-ticket rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">{booking.event.name}</h2>
