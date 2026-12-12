@@ -1,0 +1,66 @@
+const { chromium, request } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const api = await request.newContext({ baseURL: 'http://localhost:4000' });
+  let browser;
+  try {
+    const login = await api.post('/api/auth/login', { data: { email: 'admin@example.com', password: 'ci-admin-password' } });
+    assert.equal(login.status(), 200);
+    const { token } = await login.json();
+    assert.ok(token);
+    const headers = { Authorization: 'Bearer ' + token };
+    const suffix = Date.now();
+    const name = 'Browser concert ' + suffix;
+    const event = { code: 'E2E-' + suffix, name, venue: 'Test Hall', category: 'CONCERT', startsAt: new Date(Date.now() + 7*86400000).toISOString(), price: 100, seatsAvailable: 5 };
+    assert.equal((await api.get('/api/events')).status(), 401);
+    const created = await api.post('/api/events', { headers, data: event });
+    assert.equal(created.status(), 201, await created.text());
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto('http://localhost:4173/register');
+    const email = 'browser-' + suffix + '@example.com';
+    await page.getByLabel('Name', { exact: true }).fill('Browser Tester');
+    await page.getByLabel('Email', { exact: true }).fill(email);
+    await page.getByLabel('Password', { exact: true }).fill('BrowserPassword123!');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByRole('heading', { name: 'Upcoming events' }).waitFor();
+    const userLogin = await api.post('/api/auth/login', { data: { email, password: 'BrowserPassword123!' } });
+    assert.equal(userLogin.status(), 200);
+    const userToken = (await userLogin.json()).token;
+    assert.ok(userToken);
+    assert.equal((await api.post('/api/events', { headers: { Authorization: 'Bearer ' + userToken }, data: event })).status(), 403);
+    await page.getByRole('button', { name: 'Concert', exact: true }).click();
+    await page.getByLabel('Name', { exact: true }).fill(name);
+    const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await card.getByText('5 seats left').waitFor();
+    await card.getByLabel('Tickets').selectOption('2');
+    await card.getByRole('button', { name: 'Book', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm booking' }).click();
+    await page.getByRole('dialog', { name: 'Booking confirmed' }).waitFor();
+    await page.getByRole('link', { name: 'View My Bookings' }).click();
+    const ticket = page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await ticket.getByText('Confirmed', { exact: true }).waitFor();
+    async function seats(expected) {
+      const response = await api.get('/api/events', { headers });
+      assert.equal(response.status(), 200);
+      const body = await response.json();
+      const events = Array.isArray(body) ? body : body.events;
+      assert.equal(events.find(e => e.code === event.code).seatsAvailable, expected);
+    }
+    await seats(3);
+    await ticket.getByRole('button', { name: 'Cancel booking' }).click();
+    await page.getByRole('button', { name: 'Yes, cancel' }).click();
+    await ticket.getByText('Cancelled', { exact: true }).waitFor();
+    await seats(5);
+    await page.getByRole('button', { name: 'Account' }).click();
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByRole('button', { name: 'Log in', exact: true }).waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    console.log('PASS: registration, login API, authorization, search, booking, persistent seat counts, cancellation, logout, mobile login width');
+  } finally {
+    await browser?.close();
+    await api.dispose();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
