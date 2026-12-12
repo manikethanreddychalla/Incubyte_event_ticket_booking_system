@@ -12,6 +12,7 @@ import { eventToForm, toEventPayload, type EventFormValues } from '../lib/eventF
 export function AdminPage() {
   const { state, reload, upsertEvent, removeEvent } = useUpcomingEvents();
   const admin = useAdminEvents();
+  const [inventoryQuery, setInventoryQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<EventDto>();
   const [deleting, setDeleting] = useState<EventDto>();
@@ -89,7 +90,7 @@ export function AdminPage() {
         <EmptyState>No upcoming events yet.</EmptyState>
       )}
       {state.status === 'ready' && state.events.length > 0 && (
-        <div><h2 className="mb-3 text-lg font-semibold">Event inventory</h2><AdminEventsTable events={state.events} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} /></div>
+        <div><div className="mb-6 rounded-xl border border-slate-200 bg-white p-4"><h2 className="mb-3 font-semibold">Events by category</h2>{Array.from(new Set(state.events.map(e => e.category))).map(category => { const count = state.events.filter(e => e.category === category).length; return <div key={category} className="mb-2 flex items-center gap-3"><span className="w-28 text-xs">{category}</span><div className="h-2 flex-1 rounded bg-slate-100"><div className="h-2 rounded bg-indigo-600" style={{width: `${count/state.events.length*100}%`}}/></div><span>{count}</span></div>; })}</div><h2 className="mb-3 text-lg font-semibold">Event inventory</h2><label className="mb-4 block text-sm">Find an event<input className="mt-1 block w-full rounded-lg border border-slate-200 p-3" placeholder="Name or event code" value={inventoryQuery} onChange={e => setInventoryQuery(e.target.value)}/></label><AdminEventsTable events={state.events.filter(e => (e.name+' '+e.code).toLowerCase().includes(inventoryQuery.trim().toLowerCase()))} onEdit={setEditing} onAddSeats={setAddingSeats} onDelete={setDeleting} /></div>
       )}
       {addingSeats && <AddSeatsDialog event={addingSeats} onClose={() => setAddingSeats(undefined)} onSubmit={(seats) => addSeats(addingSeats, seats)} />}
       {deleting && (
