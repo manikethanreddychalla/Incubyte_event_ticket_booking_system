@@ -1,3 +1,5 @@
+import { useAuth } from '../auth/AuthContext';
+import { downloadTicket } from '../lib/downloadTicket';
 import { useEventStarted } from '../hooks/useEventStarted';
 import { Notice } from './Notice';
 import { useState } from 'react';
@@ -29,6 +31,26 @@ export function BookingRow({ booking, onChange }: Props) {
   const [notice, setNotice] = useState<Notice>();
   const cancelBooking = useCancelBooking();
 
+  const { api } = useAuth();
+  async function download() {
+    if (busy || !isCancellable(booking)) return;
+    setBusy(true);
+    try {
+      const { bookings } = await api.get<{ bookings: MyBookingDto[] }>('/api/bookings/me');
+      const latest = bookings.find((item) => item.id === booking.id);
+      if (!latest) throw new Error();
+      onChange?.(latest);
+      if (isCancellable(latest)) await downloadTicket(latest);
+    } catch {
+      setNotice({
+        kind: 'error',
+        message: 'Could not download the pass. Refresh your bookings and try again.',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function cancel() {
     if (busy || !isCancellable(booking)) return;
     setBusy(true);
@@ -45,7 +67,10 @@ export function BookingRow({ booking, onChange }: Props) {
         setStartedOverride(true);
         setNotice({ kind: 'error', message: STARTED_MESSAGE });
       } else {
-        setNotice({ kind: 'error', message: (err as Error).message ?? 'Could not cancel. Please try again.' });
+        setNotice({
+          kind: 'error',
+          message: (err as Error).message ?? 'Could not cancel. Please try again.',
+        });
       }
     } finally {
       setBusy(false);
@@ -54,11 +79,21 @@ export function BookingRow({ booking, onChange }: Props) {
   }
   const ticketWord = booking.tickets === 1 ? 'ticket' : 'tickets';
   return (
-    <article className={`ah-ticket ah-wallet overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 ${booking.status === "CANCELLED" ? "ah-wallet-cancelled" : ""}`}>
-      <div className="ah-wallet-art" aria-hidden="true"><span>EVENTORA.</span><strong>{new Date(booking.event.startsAt).toLocaleDateString("en-GB", {day:"2-digit", month:"short"}).toUpperCase()}</strong></div>
+    <article
+      className={`ah-ticket ah-wallet overflow-hidden rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 ${booking.status === 'CANCELLED' ? 'ah-wallet-cancelled' : ''}`}
+    >
+      <div className="ah-wallet-art" aria-hidden="true">
+        <span>EVENTORA.</span>
+        <strong>
+          {new Date(booking.event.startsAt)
+            .toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+            .toUpperCase()}
+        </strong>
+      </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="ah-kicker mb-2">EVENTORA / Admission pass</p><h2 className="text-lg font-semibold">{booking.event.name}</h2>
+          <p className="ah-kicker mb-2">EVENTORA / Admission pass</p>
+          <h2 className="text-lg font-semibold">{booking.event.name}</h2>
           <p className="text-sm text-slate-600">
             <time dateTime={booking.event.startsAt}>{formatDateTime(booking.event.startsAt)}</time>
             <span aria-hidden="true"> · </span>
@@ -83,15 +118,25 @@ export function BookingRow({ booking, onChange }: Props) {
       </dl>
       <p className="mt-3 break-all text-xs text-slate-600">Booking reference: {booking.id}</p>
       {booking.status === 'CONFIRMED' && (
-        <div className="mt-4 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
           {isCancellable(booking) && !started ? (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50"
-            >
-              Cancel booking
-            </button>
+            <>
+              <button
+                disabled={busy}
+                onClick={download}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold"
+              >
+                Download PDF
+              </button>
+              <button
+                disabled={busy}
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50"
+              >
+                Cancel booking
+              </button>
+            </>
           ) : (
             started && !notice && <p className="text-sm text-slate-500">{STARTED_MESSAGE}</p>
           )}
