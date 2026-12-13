@@ -59,7 +59,7 @@ jobs:
         run: |
           cp .env.example .env
           npm ci
-          node --test production.test.mjs
+          node --test production-check.mjs
           npm run build
           npm run build -- --mode development
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 >/tmp/frontend-preview.log 2>&1 &
