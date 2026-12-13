@@ -53,12 +53,6 @@
   .ah-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.5rem,5vw,4rem); border: 1px solid #41473e; background: #20231f; margin-bottom: 2rem; }
   .ah-hero::after { content: ""; position: absolute; z-index: -1; inset: 0 0 0 42%; background: repeating-radial-gradient(ellipse at 78% 60%, transparent 0 22px, #f2b54455 23px 25px, transparent 26px 39px); mask-image: linear-gradient(to right,transparent,#000); }
   .ah-hero h1 { font-size: clamp(2.4rem,6vw,4.8rem); line-height: .98; max-width: 12ch; margin: .65rem 0; }
-  .ah-poster { height: 132px; position: relative; overflow: hidden; margin: -1.25rem -1.25rem 1rem; background: #303a2c; }
-  .ah-poster::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 65% 110%,transparent 0 15px,#f2b544 16px 18px,transparent 19px 30px); }
-  .ah-poster[data-category="CONFERENCE"]::before { background: repeating-linear-gradient(125deg,transparent 0 24px,#a4c2a0 25px 28px,transparent 29px 48px); }
-  .ah-poster[data-category="SPORTS"]::before { background: repeating-linear-gradient(90deg,transparent 0 30px,#f2b54488 31px 33px), radial-gradient(circle at center,#f2b544 0 18px,transparent 19px 40px,#f2b544 41px 43px,transparent 44px); }
-  .ah-poster[data-category="THEATRE"]::before { background: repeating-conic-gradient(from 30deg at 50% 100%,#b56d4c 0deg 8deg,#29231e 9deg 20deg); }
-  .ah-poster span { position: absolute; left: 1rem; bottom: .8rem; background: #141613; color: #f2b544; padding: .3rem .6rem; font: 700 .7rem monospace; letter-spacing: .12em; }
   .ah-ticket { position: relative; border-left: 4px solid #f2b544; }
   .ah-ticket dl { border-top: 1px dashed #626b5e; padding-top: 1rem; }
   .ah-auth-art { min-height: 460px; background: repeating-radial-gradient(ellipse at 80% 80%,#20231f 0 28px,#f2b54488 29px 31px,#20231f 32px 48px); border: 1px solid #41473e; padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; }
@@ -73,9 +67,7 @@ button.bg-indigo-600, a.bg-indigo-600 { color: #141613; }
 .ah-metric,.ah-interactive { transition:transform .2s,border-color .2s,box-shadow .2s; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
  .ah-interactive:hover,.ah-metric:hover { transform:translateY(-3px); box-shadow:0 8px 24px #0003; }
- .ah-interactive:hover .ah-poster::before { transform:scale(1.05); }
 }
-.ah-poster::before { transition:transform .3s; }
 .ah-enter { animation:ah-enter .2s ease-out both; }
 @keyframes ah-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 .ah-skeleton { background:linear-gradient(100deg,#20231f 25%,#30352e 50%,#20231f 75%); background-size:200% 100%; animation:ah-shimmer 1.5s linear infinite; }
@@ -95,10 +87,8 @@ button.bg-indigo-600, a.bg-indigo-600 { color: #141613; }
  .ah-inventory tbody > tr { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .ah-inventory tbody > tr > th { grid-column:span 2; }
 }
-@media(prefers-reduced-motion:reduce) { .ah-enter,.ah-skeleton { animation:none; } .ah-interactive,.ah-metric,.ah-poster::before { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .ah-enter,.ah-skeleton { animation:none; } .ah-interactive,.ah-metric { transition:none; } }
 
-.ah-hero.ah-hero-compact {padding:clamp(1.25rem,3vw,2.5rem);margin-bottom:1.25rem;border-radius:.8rem;}
-.ah-hero.ah-hero-compact h1 {font-size:clamp(2rem,4vw,3.2rem);max-width:none;}
 .ah-wallet-art {margin:-1.25rem -1.25rem 1rem;padding:1rem 1.25rem;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;background:repeating-radial-gradient(circle at 90% 130%,#303b29 0 16px,#b58c3e 17px 18px,#303b29 19px 30px);}
 .ah-wallet-art span {font-size:.7rem;letter-spacing:.18em;font-weight:700;}.ah-wallet-art strong {font-size:1.6rem;}.ah-wallet-cancelled {border-left-color:#626b5e;}.ah-wallet-cancelled .ah-wallet-art {filter:grayscale(1);}
 .ah-nav-link[aria-current=page] {box-shadow:inset 0 -2px #f2b544;}
