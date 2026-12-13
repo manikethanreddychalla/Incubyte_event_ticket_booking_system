@@ -24,6 +24,12 @@ A full-stack, role-based event-ticket booking application built for the Incubyte
 - Admin event CRUD, unique event codes, seat additions and friendly API refusal states.
 - Responsive navigation, loading, empty and retryable error states, form validation and keyboard dismissal of dialogs.
 
+### Tickets and listing details
+
+In **My Bookings**, filter by Upcoming, Past or Cancelled. Confirmed combines the first two groups. Download PDF checks the signed-in account’s latest booking status before creating a pass locally. The PDF includes the full booking reference and UTC start time. Dashboard dates use the browser’s time zone. Previously saved PDFs remain on the device after cancellation, so check the current booking status before admitting a guest.
+
+Admins can add a plain-text description (up to 2,000 characters) and a public HTTPS poster URL (up to 2,048 characters). Clear a field to remove it. The viewer’s browser contacts the image host directly without a referrer. Use trusted hosts. Missing or unavailable images fall back to the default artwork. The dashboard refreshes inventory every minute while visible and on return. The server checks inventory at purchase time.
+
 ## Architecture
 
 `backend/src/app.ts` is the composition root: it builds Express and injects a Prisma client and a `Clock` into the event and booking services. Express routes connect **authentication/authorization + Zod validation → controllers → services/rules → Prisma/SQLite**. Controllers shape request and response data; services enforce business rules; middleware handles authentication and translates domain errors to one JSON error format.
@@ -110,6 +116,12 @@ The Cloudflare path serves the existing React build through Workers Static Asset
 
 Each sale inserts a booking from a conditional SELECT that checks the event time and inventory and snapshots the price in paise. A trigger debits inventory within that same statement. Cancellation updates only the owner's confirmed booking before the event starts. Its transition trigger credits inventory once. A failed trigger rolls back the statement. Protected requests verify signed JWTs and re-read the account role from D1.
 
+### Release configuration
+
+Production builds read the public API origin and Google client ID from `frontend/.env.production`. The corresponding Worker settings live in `backend/wrangler.json`. Hosting environment variables take precedence. Remove stale build overrides such as a localhost API URL. Run `node --test production-check.mjs` from `frontend/` to verify the defaults. Use `npm run build -- --mode development` for a local API preview. Never put secrets in Vite variables.
+
+For an existing installation, apply Prisma migrations locally or D1 migrations remotely before releasing the API. Migration `0003_listing.sql` adds nullable description and poster URL columns. Preserve the Worker signing secret. Deploy the API from `backend/` with `npx wrangler deploy`, then build and deploy the UI from `frontend/` with `npm run build` and `../backend/node_modules/.bin/wrangler deploy`. Skip initial seeding on upgrades.
+
 ### Local Worker verification
 
 Use Node 22.19+ or Node 24. Run from `backend` after `npm ci`. The Miniflare tests create isolated ephemeral databases. Wrangler local commands use a separate persistent database.
@@ -129,7 +141,7 @@ This integration uses Google Identity Services with the Cloudflare Worker. The l
 
 1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure branding and audience. For an external app in testing, add the intended test accounts.
 2. Create a **Web application** OAuth client. Set the authorized JavaScript origin to `https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev`. Add `http://localhost:5173` for Vite development if needed. The popup callback requires no redirect URI or client secret.
-3. Apply D1 migration `0002_google.sql` before enabling sign-in. Set `GOOGLE_CLIENT_ID` in the Worker and `VITE_GOOGLE_CLIENT_ID` at frontend build time to the same public client ID. For local testing use `backend/.dev.vars`, `frontend/.env` and Wrangler on port 4000. For an existing deployment add `--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"` alongside the CORS variable on every Worker deploy and prefix the UI build with `VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"`.
+3. Apply D1 migration `0002_google.sql` before enabling sign-in. Set `GOOGLE_CLIENT_ID` in the Worker and `VITE_GOOGLE_CLIENT_ID` at frontend build time to the same public client ID. For local testing use `backend/.dev.vars`, `frontend/.env` and Wrangler on port 4000. For a different Google client, override the checked-in values by adding `--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"` alongside the CORS variable on each Worker deploy and prefix the UI build with `VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"`.
 4. Try both auth pages. A new verified Google identity gets a customer account. Matching password accounts must enter their existing password and choose **Link Google account**. This keeps their user ID, bookings and password login. Admins must use email and password. Google-only accounts have no usable password.
 
 The Worker validates the signature with Google's public keys and checks the issuer, client, expiration, subject and verified email. Returning users are matched by Google subject. Only the EVENTORA session is stored in local storage. The automated tests use generated signing keys and a simulated Google SDK. A live Google account is needed to verify the popup and consent flow.
@@ -156,7 +168,8 @@ npx wrangler d1 execute eventora-db --remote --file="$private/seed.sql"
 npx wrangler deploy --var "CORS_ORIGIN:$UI_ORIGIN" ${GOOGLE_CLIENT_ID:+--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"} --secrets-file "$private/secrets.json"
 curl -fsS "$API_ORIGIN/api/health"
 cd ../frontend
-VITE_API_URL="$API_ORIGIN" VITE_GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}" npm run build
+if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then export VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"; fi
+VITE_API_URL="$API_ORIGIN" npm run build
 ../backend/node_modules/.bin/wrangler deploy
 curl -fsS "$UI_ORIGIN/register" > /dev/null
 ```
@@ -183,7 +196,7 @@ All paths are relative to the backend origin (default `http://localhost:4000`). 
 | GET | `/api/bookings/me` | User | 200 `{bookings}` | 401 auth codes |
 | POST | `/api/bookings/:id/cancel` | Owner | 200 `{booking}` | 403 FORBIDDEN; 404 BOOKING_NOT_FOUND; 409 EVENT_STARTED, ALREADY_CANCELLED |
 
-**Bodies:** register `{name,email,password}` (password at least 8 characters); login `{email,password}`; create event `{code,name,venue,category,startsAt,price,seatsAvailable}`; update event accepts a nonempty subset of create fields **except** `seatsAvailable`; add seats `{seats:50}`; book `{tickets:2}`; cancel requires no body.
+**Bodies:** register `{name,email,password}` (password at least 8 characters); login `{email,password}`; create event `{code,name,venue,category,startsAt,price,seatsAvailable}`; create and update also accept optional `description` and `posterUrl` (null clears either field); update event accepts a nonempty subset of create fields **except** `seatsAvailable`; add seats `{seats:50}`; book `{tickets:2}`; cancel requires no body.
 
 **Search parameters:** `name`, `venue` (partial text), `category` (CONCERT / CONFERENCE / SPORTS / THEATRE), `from`, `to` (ISO datetimes with offsets), `minPrice`, `maxPrice` (rupees, at most two decimal places). Search ranges are inclusive and only upcoming events appear. `code` is normalized to uppercase. Event prices are accepted in rupees and stored in integer paise. Starts must be strictly in the future for creation and when updating start time.
 

@@ -1,3 +1,26 @@
+# Ticket and inventory update, 13 December 2026
+
+Local verification through `80d091a` used a migrated SQLite database for Express, isolated Miniflare for D1 and Chromium for the browser journey. The two Node release checks run separately from Vitest.
+
+| Suite | Passed | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Express / Jest | 136/136 | 99.15% | 94.16% | 100% | 99.37% |
+| React / Vitest | 99/99 | 89.80% | 87.45% | 93.57% | 91.12% |
+| Worker and seeds | 16/16 including two parent tests | — | — | — | — |
+| Production configuration | 2/2 | — | — | — | — |
+| Playwright journey | 1/1 | — | — | — | — |
+
+The journey downloaded a ticket, verified the PDF file signature, cancelled the booking, checked restored inventory and saved a description and poster from a 390 × 730 admin viewport. A separate sample PDF was rendered for visual inspection. Vitest coverage excludes browser execution, so the PDF generator shows zero lines hit in the unit report.
+
+Regression tests at `bc72279`, `91218a6`, `2e39664` and `75dfad8` failed before their corresponding fixes. API and UI builds, Worker type checking and the Wrangler dry run passed. These automated checks use isolated data.
+
+[Fresh checkout at 80d091a](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/49081464031) passed. Cloudflare applied D1 migration `0003_listing.sql`. The database retained 20 events and one booking. API health, allowed-origin preflight, rejection of unauthenticated event reads, both Google buttons and byte comparisons of the deployed CSS and both JS assets passed. Authenticated booking, admin edits and PDF download were exercised locally only.
+
+- API version `b2649f6b-f1b8-4913-9801-ff10a7c2e8e0`
+- UI version `80f57952-aa17-4f4d-9de3-8d4154eee789`
+
+---
+
 # Event discovery verification, 13 December 2026
 
 The new dashboard tests failed first at `98cfd30` and `e7d8c2d`. All eight passed with the implementation in `69a12dc`. Local Vitest ran 92/92 tests with 96.02% statement, 89.64% branch, 94.71% function and 97.48% line coverage. The frontend production build and one Express/SQLite Playwright customer journey passed.
