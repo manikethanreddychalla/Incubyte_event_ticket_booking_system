@@ -23,7 +23,7 @@ prompts/
 | `hark-planning/2026-12-10.jsonl` | Hark (planning/review chat) | 2026-12-10 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
-| `chatgpt/share-links.md` | ChatGPT | — | The supplied link returned HTTP 404 during an automated check. Verify it signed out or provide a full export. |
+| `chatgpt/share-links.md` | ChatGPT | — | Two candidate-provided links. Public access remains unverified. |
 | `codex/*.jsonl` | Codex | — | Original Codex exports still needed |
 
 ## Hark sessions
