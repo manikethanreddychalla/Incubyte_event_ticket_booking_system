@@ -6,10 +6,11 @@ A full-stack, role-based event-ticket booking application built for the Incubyte
 
 | Layer | Technology | Why |
 | --- | --- | --- |
-| Backend | Node.js, TypeScript, Express 5 | Typed, straightforward REST endpoints and small, testable modules |
+| Deployed API | TypeScript, Cloudflare Workers and D1 | Serverless API with atomic inventory updates |
+| Local API | Node.js, TypeScript, Express 5 | Typed, straightforward REST endpoints and small, testable modules |
 | Validation | Zod | Runtime input checks and consistent 400 responses |
-| Persistence | Prisma 6, SQLite | Real relational database, migrations and atomic conditional writes; simple local setup |
-| Authentication | bcryptjs, signed JWT | Password hashes and stateless bearer-token authentication |
+| Local persistence | Prisma 6, SQLite | Real relational database, migrations and atomic conditional writes; simple local setup |
+| Authentication | bcryptjs locally, PBKDF2-SHA256 on Workers, signed JWTs and optional Google sign-in | Password hashes and stateless bearer-token authentication |
 | Frontend | React 19, TypeScript, Vite 8 | Fast SPA development, typed API calls and component composition |
 | Styling | HTML5, CSS3, Tailwind CSS 4 | Responsive layouts and reusable utility classes |
 | Backend tests | Jest, Supertest, test SQLite database | Tests of real HTTP status codes, authorization and persistence |
@@ -32,6 +33,8 @@ Admins can add a plain-text description (up to 2,000 characters) and a public HT
 
 ## Architecture
 
+The deployed frontend calls the [Cloudflare Worker](backend/worker/index.ts) backed by D1. The following architecture describes the default local Express and Prisma setup.
+
 `backend/src/app.ts` is the composition root: it builds Express and injects a Prisma client and a `Clock` into the event and booking services. Express routes connect **authentication/authorization + Zod validation → controllers → services/rules → Prisma/SQLite**. Controllers shape request and response data; services enforce business rules; middleware handles authentication and translates domain errors to one JSON error format.
 
 The `Clock` abstraction in `backend/src/lib/clock.ts` has a `now(): Date` method. A system implementation is used in production; tests inject a deterministic clock for boundaries such as “event starts now” without relying on wall-clock timing.
@@ -42,7 +45,7 @@ The frontend uses React Router, an authentication context with a bearer-token AP
 
 ## Fresh-clone setup
 
-**Prerequisites:** Git, Node.js 22+, npm, a local terminal, and free local ports 4000 and 5173. Commands below use a POSIX shell (macOS/Linux/Git Bash); on Windows PowerShell, use `Copy-Item` rather than `cp`.
+**Prerequisites:** Git, Node.js 22.19+ or 24, npm, a local terminal, and free local ports 4000 and 5173. Commands below use a POSIX shell (macOS/Linux/Git Bash); on Windows PowerShell, use `Copy-Item` rather than `cp`.
 
 ```bash
 git clone https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system.git
@@ -79,18 +82,26 @@ Open `http://localhost:5173`. Register a user, or sign in with the seeded admin 
 
 ### Build and test
 
+After setup, start in the repository root.
+
 ```bash
 cd backend
 npm run build
 npm test
 npm run test:coverage
+npx tsc -p worker
+npm run test:d1
+npx wrangler deploy --dry-run
 cd ../frontend
+node --test production-check.mjs
 npm run build
 npm test
 npm run test:coverage
 ```
 
-The backend's `pretest` script migrates its separate `prisma/test.db`; its coverage command reads `backend/.env.test`, so run `npm test` before `npm run test:coverage` on a new checkout. The frontend uses MSW to stub network responses in tests. A GitHub Actions workflow in `.github/workflows/assessment-check.yml` is provided to exercise a fresh checkout and both suites. **Actual execution evidence:** [test report](docs/test-report.md). Results that have not run must not be counted as passing.
+The backend's `pretest` script migrates its separate `prisma/test.db`; its coverage command reads `backend/.env.test`, so run `npm test` before `npm run test:coverage` on a new checkout. The frontend uses MSW to stub network responses in tests.
+
+The [assessment workflow](.github/workflows/assessment-check.yml) also builds the frontend in development mode and runs the [Playwright customer journey](e2e/customer-journey.cjs) against a fresh local Express database. Use an isolated checkout for this journey because it writes test data. See the [test report](docs/test-report.md) for recorded results.
 
 ### Optional sample events
 
@@ -204,7 +215,7 @@ Errors use `{"error":{"code":"VALIDATION_ERROR","message":"..."}}`. Malformed JS
 
 ## Screenshots
 
-The dashboard, booking and admin views use local sample data. The public login and registration captures show the password flow.
+The dashboard, booking and admin views use local sample data. The public login and registration captures show password and Google sign-in options.
 
 ![Featured event and upcoming events](docs/screenshots/discovery.png)
 
@@ -212,9 +223,9 @@ The dashboard, booking and admin views use local sample data. The public login a
 
 The unfiltered dashboard rotates through upcoming listings every eight seconds. Pause rotation or use the arrows to browse. Reduced-motion preferences disable automatic rotation by default. **Book tickets** focuses the selected event’s quantity field.
 
-The 20 sample event IDs use original AI-generated WebP illustrations stored in `frontend/public/posters`. Other events and failed poster loads use inline SVG graphics based on the event ID and category. The screenshots above include one additional local event to demonstrate the fallback.
+The 20 sample event IDs use original AI-generated WebP illustrations stored in `frontend/public/posters`. If no image is available or a poster fails to load, the app generates an inline SVG based on the event ID and category. The screenshots above include one additional local event to demonstrate the fallback.
 
-### Earlier booking and admin captures
+### Booking and admin screens
 
 | Dashboard and search | Booking flow |
 | --- | --- |
@@ -236,8 +247,6 @@ The 20 sample event IDs use original AI-generated WebP illustrations stored in `
 - Client-stored role controls display only; authorization always happens on the server using the account's current database role.
 - Corrupt stored sessions are discarded on reload. Session tokens in localStorage are a deliberate SPA tradeoff; HttpOnly cookies and CSRF considerations would be preferable for some production deployments.
 - Some race combinations (including add-seats during booking and event-code changes during updates) lack direct parallel regression coverage.
-- A fresh-clone verification and real coverage totals are only confirmed if the linked test report records a successful run. Do not mistake workflow configuration for evidence that it ran.
-- Screenshots were already committed before this polish pass; they do not prove the newer edge-case changes.
 
 ## TDD and commit history
 
@@ -250,7 +259,7 @@ Sign in to your ChatGPT account before opening these shared conversations.
 - [Open the ChatGPT conversation](https://chatgpt.com/share/6b1e4b45-3118-83ee-9d80-f9686c080ad1)
 - [Open the shared Codex conversation](https://chatgpt.com/s/cx_6b1e620b41f08191a38311ab53e64d8c)
 
-See [prompts/README.md](prompts/README.md) for the raw export inventory and outstanding sessions. Original transcript files must come from the actual saved journals. They must not be rewritten as summaries or fabricated.
+The [conversation inventory](prompts/README.md) lists six Hark journals and the shared conversations. Codex is linked separately from the journals. No raw Codex export is included.
 
 ## My AI Usage
 
