@@ -2,6 +2,10 @@
   "name": "eventora-api",
   "main": "worker/index.ts",
   "compatibility_date": "2026-06-01",
+  "vars": {
+    "CORS_ORIGIN": "https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev",
+    "GOOGLE_CLIENT_ID": "206589546204-piledp1c0clumdh3aqptrv067gs7ft0o.apps.googleusercontent.com"
+  },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "eventora-db",
