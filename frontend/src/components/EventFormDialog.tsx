@@ -34,14 +34,14 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
     setFormError(undefined);
   }
 
-  const set = (field: EventField) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const set = (field: EventField) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.value;
     setValues((v) => ({ ...v, [field]: value }));
     clearError(field);
   };
 
   function changeTime(setPart: (value: string) => void) {
-    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       setPart(e.target.value);
       clearError('startsAt');
     };
@@ -93,6 +93,10 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Code" value={values.code} onChange={set('code')} error={errors.code} />
           <TextField label="Name" value={values.name} onChange={set('name')} error={errors.name} />
+          <label className="block text-sm font-medium">Description (optional)
+            <textarea className="block mt-1 p-2 w-full rounded-lg border border-slate-300" rows={3} maxLength={2000} value={values.description ?? ''} onChange={set('description')} />
+          </label>
+          <TextField label="Poster URL (optional)" type="url" maxLength={2048} placeholder="https://…" value={values.posterUrl ?? ''} onChange={set('posterUrl')} error={errors.posterUrl} />
           <TextField label="Venue" value={values.venue} onChange={set('venue')} error={errors.venue} />
           <SelectField
             label="Category"

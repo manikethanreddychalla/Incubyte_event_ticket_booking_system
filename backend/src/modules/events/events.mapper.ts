@@ -6,6 +6,8 @@ export type EventDto = {
   code: string;
   name: string;
   venue: string;
+  description?: string | null;
+  posterUrl?: string | null;
   category: string;
   startsAt: string;
   price: number;
@@ -20,6 +22,8 @@ export function toEventDto(event: Event): EventDto {
     code: event.code,
     name: event.name,
     venue: event.venue,
+    ...(event.description && { description:event.description }),
+    ...(event.posterUrl && { posterUrl:event.posterUrl }),
     category: event.category,
     startsAt: event.startsAt.toISOString(),
     price: event.priceCents / 100,

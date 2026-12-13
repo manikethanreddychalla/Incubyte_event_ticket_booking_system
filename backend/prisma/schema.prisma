@@ -22,6 +22,8 @@ model Event {
   code           String   @unique
   name           String
   venue          String
+  description String?
+  posterUrl String?
   /// CONCERT | CONFERENCE | SPORTS | THEATRE (validated in the API layer; SQLite has no enums)
   category       String
   startsAt       DateTime

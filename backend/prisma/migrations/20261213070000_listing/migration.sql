@@ -1,0 +1,2 @@
+ALTER TABLE "Event" ADD COLUMN description TEXT;
+ALTER TABLE "Event" ADD COLUMN posterUrl TEXT;

@@ -8,6 +8,12 @@ export const createEventSchema = z.object({
   code: z.string().trim().min(1).toUpperCase(),
   name: z.string().trim().min(1),
   venue: z.string().trim().min(1),
+  description: z.string().trim().max(2000).nullable().optional(),
+  posterUrl: z.string().trim().max(2048).url().refine(value => {
+    if (!URL.canParse(value)) return false;
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  }, "Use a public HTTPS URL").nullable().optional(),
   category: z.enum(EVENT_CATEGORIES),
   startsAt: z.iso.datetime({ offset: true }),
   price: z.number().nonnegative().refine(hasAtMostTwoDecimals, 'must have at most 2 decimal places'),

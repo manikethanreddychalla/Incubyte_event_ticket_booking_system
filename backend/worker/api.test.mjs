@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
@@ -25,7 +25,7 @@ test('Worker API against isolated D1', async (t) => {
   );
   t.after(() => mf.dispose());
   const db = await mf.getD1Database('DB');
-  const sql = readFileSync('migrations/0001_schema.sql', 'utf8');
+  const sql = readdirSync('migrations').filter(f=>f.endsWith('.sql')).sort().map(f=>readFileSync('migrations/'+f,'utf8')).join('\n-- statement\n');
   await db.batch(sql.split('-- statement').map((s) => db.prepare(s.trim())));
   const email = 'admin@example.org',
     password = crypto.randomUUID();

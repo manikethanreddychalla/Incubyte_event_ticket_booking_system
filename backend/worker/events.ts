@@ -7,7 +7,7 @@ import {
 import { toCents } from '../src/modules/events/events.mapper';
 import { NotFoundError, ConflictError, ValidationError } from '../src/lib/errors';
 
-const fields = 'id,code,name,venue,category,startsAt,priceCents/100.0 AS price,seatsAvailable';
+const fields = 'id,code,name,venue,description,posterUrl,category,startsAt,priceCents/100.0 AS price,seatsAvailable';
 const missing = () => new NotFoundError('EVENT_NOT_FOUND', 'Event not found');
 
 export async function search(db: D1Database, query: unknown) {

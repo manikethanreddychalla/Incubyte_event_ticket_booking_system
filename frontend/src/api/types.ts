@@ -4,6 +4,8 @@ export type EventDto = {
   code: string;
   name: string;
   venue: string;
+  description?: string | null;
+  posterUrl?: string | null;
   category: string;
   startsAt: string;
   price: number;

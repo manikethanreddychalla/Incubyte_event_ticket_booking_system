@@ -73,10 +73,11 @@ function Artwork({ event }: { event: EventDto }) {
 }
 
 export function Poster({ event }: { event: EventDto }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const sample = /^b14722ec-60c7-41cb-850e-0000000000(0[1-9]|1\d|20)$/.exec(event.id);
-  return sample && !failed ? (
-    <img alt="" loading="lazy" src={`/posters/${Number(sample[1])}.webp`} onError={() => setFailed(true)} />
+  const src = event.posterUrl || (sample && `/posters/${Number(sample[1])}.webp`);
+  return src && src !== failed ? (
+    <img alt="" loading="lazy" referrerPolicy="no-referrer" src={src} onError={() => setFailed(src)} />
   ) : (
     <Artwork event={event} />
   );
@@ -105,6 +106,7 @@ export function Details({ event, hero = false }: { event: EventDto; hero?: boole
       {open &&
         createPortal(
           <Dialog title={event.name} onClose={close}>
+            {event.description && <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-slate-600">{event.description}</p>}
             <p className="mt-4">{event.venue}</p>
             <p>{formatDateTime(event.startsAt)}</p>
             <p className="my-3">
