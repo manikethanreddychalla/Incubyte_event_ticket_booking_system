@@ -9,7 +9,7 @@ prompts/
 ├── README.md        this inventory
 ├── hark/            Hark build conversation journal (.jsonl)
 ├── hark-planning/   Hark planning and review conversation journal (.jsonl)
-├── chatgpt/         ChatGPT public share links (share-links.md)
+├── chatgpt/         ChatGPT share link (share-links.md)
 └── codex/           Codex session logs (.jsonl)
 ```
 
@@ -23,7 +23,7 @@ prompts/
 | `hark-planning/2026-12-10.jsonl` | Hark (planning/review chat) | 2026-12-10 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
-| `chatgpt/share-links.md` | ChatGPT | — | The candidate confirmed the [shared conversation](chatgpt/share-links.md) opens. |
+| `chatgpt/share-links.md` | ChatGPT | — | Sign in to your ChatGPT account before opening the [shared conversation](chatgpt/share-links.md). |
 | `codex/*.jsonl` | Codex | — | Original Codex exports still needed |
 
 ## Hark sessions
