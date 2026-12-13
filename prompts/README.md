@@ -24,6 +24,7 @@ prompts/
 | `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
 | `chatgpt/share-links.md` | ChatGPT | — | Sign in to your ChatGPT account before opening the [shared conversation](chatgpt/share-links.md). |
+| [Shared conversation](https://chatgpt.com/s/cx_6b1e620b41f08191a38311ab53e64d8c) | Codex | — | Sign in to ChatGPT to view the shared chat. |
 | `codex/*.jsonl` | Codex | — | Original Codex exports still needed |
 
 ## Hark sessions

@@ -245,9 +245,10 @@ The intent was test-first red–green–refactor, particularly for the backend. 
 
 ## AI conversation exports
 
-Sign in to your ChatGPT account before opening this shared conversation.
+Sign in to your ChatGPT account before opening these shared conversations.
 
-[Open the ChatGPT conversation](https://chatgpt.com/share/6b1e4b45-3118-83ee-9d80-f9686c080ad1)
+- [Open the ChatGPT conversation](https://chatgpt.com/share/6b1e4b45-3118-83ee-9d80-f9686c080ad1)
+- [Open the shared Codex conversation](https://chatgpt.com/s/cx_6b1e620b41f08191a38311ab53e64d8c)
 
 See [prompts/README.md](prompts/README.md) for the raw export inventory and outstanding sessions. Original transcript files must come from the actual saved journals. They must not be rewritten as summaries or fabricated.
 
