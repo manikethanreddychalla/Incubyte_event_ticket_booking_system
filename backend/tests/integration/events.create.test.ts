@@ -20,6 +20,18 @@ const adminAuth = () => bearerFor('admin-1', 'ADMIN');
 describe('POST /api/events', () => {
   beforeEach(resetDbWithKnownUsers);
   afterAll(disconnectDb);
+  it('stores optional listing details and rejects unsafe poster URLs', async () => {
+    const post = (posterUrl: string) => request(app).post('/api/events').set('Authorization', adminAuth())
+      .send({...validEvent, description:'Live jazz',posterUrl});
+    expect((await post('javascript:alert(1)')).status).toBe(400);
+    const posterUrl = 'https://example.org/a.jpg';
+    const res = await post(posterUrl);
+    expect(res.body.event).toMatchObject({posterUrl,description:'Live jazz'});
+    const edit = await request(app).put('/api/events/'+res.body.event.id).set('Authorization',adminAuth())
+      .send({posterUrl:null});
+    expect(edit.body.event.description).toBe('Live jazz');
+    expect(edit.body.event.posterUrl).toBeFalsy();
+  });
 
   it('lets an admin create an event and responds 201 with it', async () => {
     const res = await request(app).post('/api/events').set('Authorization', adminAuth()).send(validEvent);

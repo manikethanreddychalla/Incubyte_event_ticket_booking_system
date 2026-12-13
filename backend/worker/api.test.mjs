@@ -88,6 +88,16 @@ test('Worker API against isolated D1', async (t) => {
   assert.equal((await call('events', token, data)).status, 403);
   const { event } = await ok('events', admin, data);
   const path = 'events/' + event.id;
+  await t.test('only admins can set and clear event details', async () => {
+    const extra = {posterUrl:'https://example.org/live.jpg',description:'Live jazz'};
+    assert.equal((await call(path,token,extra,'PUT')).status,403);
+    await ok(path,admin,extra,'PUT');
+    const saved = (await ok('events',token)).events[0];
+    assert.equal(saved.posterUrl,extra.posterUrl);
+    assert.equal(saved.description,extra.description);
+    assert.equal((await call(path,admin,{posterUrl:'http://unsafe.test'},'PUT')).status,400);
+    assert.equal((await ok(path,admin,{posterUrl:null},'PUT')).event.posterUrl,null);
+  });
   await t.test('admin changes, filters and validation', async () => {
     assert.equal((await call('events', admin, data)).status, 409);
     assert.equal((await ok(path, admin, { name: 'Finals' }, 'PUT')).event.name, 'Finals');

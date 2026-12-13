@@ -306,3 +306,20 @@ describe('Admin page', () => {
   });
 
 });
+it('prefills and updates the optional poster and description',async()=>{
+ storeSession(admin);
+ const event={...anEvent(),description:'A show',posterUrl:'https://example.org/1.jpg'};
+ serveEvents([event]);
+ let sent: unknown;
+ server.use(http.put(API+'/api/events/'+event.id,async({request})=>{
+   sent=await request.json();return HttpResponse.json({event});
+ }));
+ const {user}=renderApp('/admin');
+ await user.click((await rowFor(event.name)).getByRole('button',{name:/edit/i}));
+ const poster=screen.getByLabelText(/poster url/i);
+ expect(poster).toHaveValue(event.posterUrl);
+ await user.clear(poster);
+ await user.type(screen.getByLabelText(/description/i),' tonight');
+ await user.click(screen.getByRole('button',{name:/save changes/i}));
+ await waitFor(()=>expect(sent).toMatchObject({posterUrl:null,description:'A show tonight'}));
+});

@@ -40,6 +40,10 @@ const assert = require('node:assert/strict');
     await page.getByRole('dialog', { name: 'Booking confirmed' }).waitFor();
     await page.getByRole('link', { name: 'View My Bookings' }).click();
     const ticket = page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    const [pdf] = await Promise.all([page.waitForEvent("download", {timeout:8000}),
+    ticket.getByRole("button",{name:/download pdf/i}).click({timeout:5000})]);
+    assert.ok(pdf.suggestedFilename().endsWith(".pdf"));
+    assert.equal(require("node:fs").readFileSync(await pdf.path()).subarray(0,5).toString(),"%PDF-");
     await ticket.getByText('Confirmed', { exact: true }).waitFor();
     async function seats(expected) {
       const response = await api.get('/api/events', { headers });

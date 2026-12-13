@@ -171,3 +171,22 @@ describe('My Bookings page', () => {
   });
 
 });
+it('separates time groups and offers PDFs only for active tickets', async () => {
+  storeSession(asha);
+  serveBookings([aBooking({id:'ref-42'}, {name:'New show'}),aBooking({}, {name:'Old show',startsAt:'2020-01-01T00:00:00Z'}),aBooking({status:'CANCELLED'})]);
+  const {user}=renderApp('/bookings');
+  await screen.findByText(/ref-42/);
+  expect(screen.getAllByRole('button',{name:/download pdf/i})).toHaveLength(1);
+  await user.click(screen.getByRole('button',{name:'Past 1'}));
+  expect(screen.getByRole('article')).toHaveTextContent('Old show');
+  expect(screen.queryByRole('button',{name:/download pdf/i})).toBeNull();
+  await user.click(screen.getByRole('button',{name:'Upcoming 1'}));
+  expect(screen.getByRole('article')).toHaveTextContent('New show');
+});
+
+it('excludes cancelled bookings from the upcoming count',async()=>{
+ storeSession(asha);
+ serveBookings([aBooking(),aBooking({status:'CANCELLED'})]);
+ renderApp('/bookings');
+ expect(await screen.findByRole('button',{name:'Upcoming 1'})).toBeVisible();
+});

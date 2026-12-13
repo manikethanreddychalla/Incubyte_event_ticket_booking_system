@@ -68,3 +68,26 @@ it('keeps internal codes off customer event cards', async () => {
   show(anEvent({ code: 'DEMO-04' }));
   expect(await screen.findByRole('article')).not.toHaveTextContent('DEMO-04');
 });
+
+it('renders custom media and description and recovers on image failure',async()=>{
+ const event={...anEvent(),posterUrl:'https://example.org/p.jpg',description:'Jazz and soul'};
+ const {user}=show(event);
+ const card=await screen.findByRole('article');
+ const img=card.querySelector('img')!;
+ expect(img).toHaveAttribute('src',event.posterUrl);
+ fireEvent.error(img);
+ expect(card.querySelector('svg[data-art]')).toBeTruthy();
+ await user.click(within(card).getByText('View details'));
+ expect(screen.getByRole('dialog')).toHaveTextContent(event.description);
+});
+
+it('refreshes availability on return without discarding the selected quantity',async()=>{
+ const event=anEvent({seatsAvailable:8});
+ const {user}=show(event);
+ const picker=await screen.findByLabelText('Tickets');
+ await user.selectOptions(picker,'2');
+ event.seatsAvailable=4;
+ fireEvent.focus(window);
+ await screen.findByText('4 seats left');
+ expect(picker).toHaveValue('2');
+});
