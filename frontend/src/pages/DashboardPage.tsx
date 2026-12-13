@@ -1,3 +1,4 @@
+import {Featured} from "../components/Discovery";
 import { EmptyState, LoadError, Loading } from '../components/Notice';
 import { categoryOptions } from '../lib/categories';
 import { useState } from 'react';
@@ -17,7 +18,8 @@ export function DashboardPage() {
   const filterErrors = invalidFilters ? fieldErrorsFrom(state.message, FILTER_FIELDS) : { byField: {}, other: [] };
   return (
     <section>
-      <div className="ah-hero ah-hero-compact"><p className="ah-kicker">The live experience / 01</p><h1 className="font-bold">Upcoming events</h1><p className="max-w-sm text-slate-600">Discover the moments worth showing up for.</p><a href="#event-discovery" className="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold">Explore events ↓</a></div>
+      {state.status === "ready" && state.events.length > 0 && !query && <Featured events={state.events} />}
+      <h1 className="text-3xl font-bold mb-4">Upcoming events</h1>
       <div id="event-discovery" className="mb-4 flex scroll-mt-28 flex-wrap gap-2" aria-label="Quick categories">
         {[{value:'',label:'All events'}, ...categoryOptions].map(c => <button key={c.value} type="button" aria-pressed={filters.category === c.value} onClick={() => setFilters(f => ({...f, category:c.value}))} className={`rounded-lg border border-slate-200 px-4 py-3 text-sm ${filters.category === c.value ? 'bg-indigo-600 text-[#141613] font-semibold' : 'bg-white hover:bg-slate-50'}`}>{c.label}</button>)}
       </div>
