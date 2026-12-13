@@ -195,11 +195,11 @@ The dashboard, booking and admin views use local sample data. The public login a
 
 ![Featured event and upcoming events](docs/screenshots/discovery.png)
 
-[Mobile dashboard](docs/screenshots/discovery-mobile.png) · [Animated preview dialog](docs/screenshots/discovery-preview.png)
+[Mobile dashboard](docs/screenshots/discovery-mobile.png)
 
-The unfiltered dashboard rotates through upcoming listings every eight seconds. Pause rotation or use the arrows to browse. Reduced-motion preferences disable automatic rotation and animation by default. **Book tickets** focuses the selected event’s quantity field.
+The unfiltered dashboard rotates through upcoming listings every eight seconds. Pause rotation or use the arrows to browse. Reduced-motion preferences disable automatic rotation by default. **Book tickets** focuses the selected event’s quantity field.
 
-The 20 sample event IDs use original AI-generated WebP illustrations stored in `frontend/public/posters`. Other events and failed poster loads use inline SVG graphics based on the event ID and category. Previews animate these graphics and contain no recorded event footage. The screenshots above include one additional local event to demonstrate the fallback.
+The 20 sample event IDs use original AI-generated WebP illustrations stored in `frontend/public/posters`. Other events and failed poster loads use inline SVG graphics based on the event ID and category. The screenshots above include one additional local event to demonstrate the fallback.
 
 ### Earlier booking and admin captures
 

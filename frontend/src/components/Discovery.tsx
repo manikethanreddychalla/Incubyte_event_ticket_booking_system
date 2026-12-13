@@ -18,13 +18,11 @@ function Artwork({ event }: { event: EventDto }) {
     >
       {Array.from({ length: 32 }, (_, i) => {
         const height = 25 + 125 * Math.abs(Math.sin(i * 0.25 + phase) * Math.cos(i * 0.07 + phase));
-        const props = { style: { animationDelay: -i * 0.12 + 's' } };
         switch (event.category) {
           case 'SPORTS':
             return (
               <ellipse
                 key={i}
-                {...props}
                 cx={240 + phase}
                 cy="200"
                 rx={40 + i * 11}
@@ -38,7 +36,6 @@ function Artwork({ event }: { event: EventDto }) {
             return (
               <path
                 key={i}
-                {...props}
                 d={`M${200 + phase} 220 L${i * 24 - 180} 0 h14 Z`}
                 fill="#ffb277"
                 opacity={height / 230}
@@ -48,7 +45,6 @@ function Artwork({ event }: { event: EventDto }) {
             return (
               <rect
                 key={i}
-                {...props}
                 x={i * 12 - 90}
                 y={20 + height / 2}
                 width="80"
@@ -62,7 +58,6 @@ function Artwork({ event }: { event: EventDto }) {
             return (
               <rect
                 key={i}
-                {...props}
                 x={i * 13}
                 y={100 - height / 2}
                 width="8"
@@ -105,21 +100,11 @@ export function Details({ event, hero = false }: { event: EventDto; hero?: boole
   return (
     <>
       <button ref={trigger} className={hero ? 'feature-action' : 'detail-link'} onClick={() => setOpen(true)}>
-        {hero ? (
-          <>
-            <span aria-hidden="true">▷ </span>Watch preview
-          </>
-        ) : (
-          'View details'
-        )}
+        {hero ? 'Event details' : 'View details'}
       </button>
       {open &&
         createPortal(
           <Dialog title={event.name} onClose={close}>
-            <div className="preview-stage">
-              <Artwork event={event} />
-              <strong>Animated preview · {formatCategory(event.category)}</strong>
-            </div>
             <p className="mt-4">{event.venue}</p>
             <p>{formatDateTime(event.startsAt)}</p>
             <p className="my-3">
