@@ -253,4 +253,60 @@ See [prompts/README.md](prompts/README.md) for the raw export inventory and outs
 
 ## My AI Usage
 
-> **Placeholder — to be completed by the candidate.** Describe the tools used, exact ways they were used, and your personal reflection here.
+During the development of **Eventora – Event Ticket Booking System**, I used AI tools as collaborative development assistants to improve productivity, code quality, testing, debugging, and deployment while following Test-Driven Development (TDD) principles.
+
+### AI Tools Used
+
+| AI Tool | Purpose |
+| --- | --- |
+| Hark Pro | AI pair programming, project planning, feature implementation, test-driven development, and debugging. |
+| ChatGPT | Requirement analysis, architectural guidance, UI design suggestions, troubleshooting, documentation, and deployment planning. |
+| OpenAI Codex | Repository analysis, code implementation, automated testing, debugging, and Cloudflare deployment assistance. |
+
+### How I Used AI
+
+**Hark Pro**
+
+- Assisted in breaking down the assessment requirements into manageable development tasks.
+- Supported backend and frontend implementation using the Red-Green-Refactor approach.
+- Assisted in writing unit and integration tests, identifying edge cases, and resolving implementation issues.
+- Helped maintain structured development workflows and meaningful Git commits.
+
+**ChatGPT**
+
+- Helped interpret the assessment requirements and evaluate architectural decisions.
+- Provided guidance on REST API design, authentication, database management, and booking consistency.
+- Assisted in developing Eventora's branding and professional UI design direction.
+- Helped evaluate deployment platforms and understand Cloudflare Workers, Pages, and D1.
+- Provided troubleshooting guidance and documentation improvements.
+
+**OpenAI Codex**
+
+- Assisted in inspecting the existing repository and identifying implementation and deployment blockers.
+- Supported debugging, code improvements, and automated test execution.
+- Helped resolve Cloudflare deployment challenges and maintain compatibility with the existing application.
+- Assisted in extending the application while preserving its core requirements and existing development history.
+
+### Test-Driven Development
+
+AI assistance was used to support the TDD workflow rather than replace it. The development process emphasized writing tests before implementing functionality, validating expected behavior, and refactoring while maintaining passing tests.
+
+Particular attention was given to authentication, authorization, input validation, ticket availability, booking consistency, cancellation rules, and database persistence.
+
+### Reflection on AI Usage
+
+Using AI significantly improved my development workflow by helping me understand unfamiliar technologies, identify edge cases, troubleshoot errors, and explore alternative solutions.
+
+One of the most valuable learning experiences was understanding that AI-generated solutions are not always immediately correct or compatible with an existing system. Deployment and database integration required careful investigation, testing, and iterative improvements.
+
+AI also helped me understand the importance of maintaining test coverage, preserving business rules, protecting credentials, and separating experimental changes from stable implementations.
+
+Throughout the project, I remained responsible for the technical decisions, assessment compliance, and final submission. AI was used as a collaborative assistant rather than a substitute for understanding the application.
+
+This experience strengthened my understanding of full-stack development, Test-Driven Development, cloud deployment, debugging, and responsible AI-assisted software engineering.
+
+### Transparency and AI Co-authorship
+
+AI-assisted contributions are documented through Git commit messages and co-author attribution. The [`prompts/` directory](prompts/README.md) contains the original Hark conversation exports and a shared ChatGPT conversation link. Original Codex session exports are still pending.
+
+The use of AI throughout this project was intended to enhance learning, improve development efficiency, and support the creation of a maintainable, tested, and functional application.
