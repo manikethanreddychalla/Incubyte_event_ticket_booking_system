@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, within, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { aBooking, asha, storeSession } from '../test/fixtures';
 import { API, server } from '../test/server';
@@ -189,4 +189,16 @@ it('excludes cancelled bookings from the upcoming count',async()=>{
  serveBookings([aBooking(),aBooking({status:'CANCELLED'})]);
  renderApp('/bookings');
  expect(await screen.findByRole('button',{name:'Upcoming 1'})).toBeVisible();
+});
+
+it('checks server status before a PDF download if another session cancelled',async()=>{
+ storeSession(asha);
+ const entry=aBooking();
+ serveBookings([entry]);
+ const {user}=renderApp('/bookings');
+ const download=await screen.findByRole('button',{name:'Download PDF'});
+ serveBookings([{...entry,status:'CANCELLED'}]);
+ await user.click(download);
+ await waitFor(()=>expect(screen.queryByRole('button',{name:'Download PDF'})).toBeNull());
+ expect(within(screen.getByRole('article')).getByText('Cancelled')).toBeVisible();
 });
