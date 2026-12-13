@@ -245,6 +245,8 @@ The intent was test-first red–green–refactor, particularly for the backend. 
 
 ## AI conversation exports
 
+[Open the ChatGPT conversation](https://chatgpt.com/share/6b1e4b45-3118-83ee-9d80-f9686c080ad1)
+
 See [prompts/README.md](prompts/README.md) for the raw export inventory and outstanding sessions. Original transcript files must come from the actual saved journals. They must not be rewritten as summaries or fabricated.
 
 ## My AI Usage
