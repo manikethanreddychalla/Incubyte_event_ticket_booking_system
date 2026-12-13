@@ -1,3 +1,4 @@
+import { PosterField } from './PosterField';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import { categoryOptions } from '../lib/categories';
@@ -28,6 +29,7 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
   const [errors, setErrors] = useState<Partial<Record<EventField, string>>>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [loadingPoster, setLoadingPoster] = useState(false);
 
   function clearError(field: EventField) {
     setErrors((previous) => ({ ...previous, [field]: undefined }));
@@ -49,6 +51,7 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (loadingPoster || busy) return;
     const startsAt = date && hour && minute
       ? `${date}T${String(Number(hour) % 12 + (period === 'PM' ? 12 : 0)).padStart(2, '0')}:${minute}`
       : '';
@@ -96,7 +99,11 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
           <label className="block text-sm font-medium">Description (optional)
             <textarea className="block mt-1 p-2 w-full rounded-lg border border-slate-300" rows={3} maxLength={2000} value={values.description ?? ''} onChange={set('description')} />
           </label>
-          <TextField label="Poster URL (optional)" type="url" maxLength={2048} placeholder="https://…" value={values.posterUrl ?? ''} onChange={set('posterUrl')} error={errors.posterUrl} />
+          <PosterField value={values.posterUrl ?? ""} error={errors.posterUrl} disabled={busy || loadingPoster}
+            setLoading={setLoadingPoster} onChange={posterUrl => {
+              setValues(v => ({ ...v, posterUrl }));
+              clearError("posterUrl");
+            }} />
           <TextField label="Venue" value={values.venue} onChange={set('venue')} error={errors.venue} />
           <SelectField
             label="Category"
@@ -119,7 +126,7 @@ export function EventFormDialog({ mode, initial = emptyEventForm, onClose, onSub
             <TextField label="Seats" inputMode="numeric" value={values.seatsAvailable} onChange={set('seatsAvailable')} error={errors.seatsAvailable} />
           )}
         </div>
-        <SubmitButton busy={busy}>{mode === 'create' ? 'Create event' : 'Save changes'}</SubmitButton>
+        <SubmitButton busy={busy || loadingPoster}>{mode === 'create' ? 'Create event' : 'Save changes'}</SubmitButton>
       </form>
     </Dialog>
   );

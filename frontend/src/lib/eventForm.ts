@@ -34,7 +34,7 @@ const WHOLE = /^\d+$/;
 /** Same rules as the API's create/update schemas; seats only matter when creating. */
 export function validateEventForm(values: EventFormValues, { withSeats }: { withSeats: boolean }, now = new Date()) {
   const errors: Partial<Record<EventField, string>> = {};
-  if (values.posterUrl?.trim()) {
+  if (values.posterUrl?.trim() && !values.posterUrl.startsWith('data:image/jpeg;base64,')) {
     try {
       const url = new URL(values.posterUrl.trim());
       if(url.protocol !== 'https:' || url.username || url.password) throw new Error();

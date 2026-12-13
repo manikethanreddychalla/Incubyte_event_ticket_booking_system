@@ -4,16 +4,28 @@ export const EVENT_CATEGORIES = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'] a
 
 const hasAtMostTwoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
 
+// A 60 KB JPEG fits in the default Express JSON body alongside the listing.
+const jpegPrefix = 'data:image/jpeg;base64,';
+function validPoster(value: string) {
+  if (value.startsWith(jpegPrefix)) {
+    const encoded = value.slice(jpegPrefix.length);
+    if (encoded.length > 80000 || encoded.length % 4 !== 0) return false;
+    try {
+      const bytes = atob(encoded);
+      return bytes.startsWith('\xff\xd8\xff') && bytes.endsWith('\xff\xd9') && btoa(bytes) === encoded;
+    } catch { return false; }
+  }
+  if (value.length > 2048 || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === 'https:' && !url.username && !url.password;
+}
+
 export const createEventSchema = z.object({
   code: z.string().trim().min(1).toUpperCase(),
   name: z.string().trim().min(1),
   venue: z.string().trim().min(1),
   description: z.string().trim().max(2000).nullable().optional(),
-  posterUrl: z.string().trim().max(2048).url().refine(value => {
-    if (!URL.canParse(value)) return false;
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password;
-  }, "Use a public HTTPS URL").nullable().optional(),
+  posterUrl: z.string().trim().refine(validPoster, 'Use a public HTTPS URL or a JPEG upload up to 60 KB').nullable().optional(),
   category: z.enum(EVENT_CATEGORIES),
   startsAt: z.iso.datetime({ offset: true }),
   price: z.number().nonnegative().refine(hasAtMostTwoDecimals, 'must have at most 2 decimal places'),

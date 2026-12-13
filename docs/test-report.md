@@ -1,3 +1,17 @@
+# Admin poster upload verification, 13 December 2026
+
+After test commit `a1c306a`, D1 rejected a valid JPEG and Playwright timed out waiting for the missing article link warning. After implementation, local checks passed on the poster branch.
+
+| Check | Passed |
+| --- | ---: |
+| Express / Jest | 136/136 |
+| React / Vitest | 99/99 |
+| Worker and seeds, including parent tests | 17/17 |
+| Production configuration | 2/2 |
+| Playwright customer journey | 1/1 |
+
+The mobile editor displayed a warning for a simulated HTML article, previewed a WebP upload as JPEG and saved the preview bytes to isolated SQLite. The journey used local ports 4097 and 4197. The Worker tests used isolated D1. Both builds and Worker type checking passed. Coverage below belongs to the earlier run.
+
 # Ticket and inventory update, 13 December 2026
 
 Local verification through `80d091a` used a migrated SQLite database for Express, isolated Miniflare for D1 and Chromium for the browser journey. The two Node release checks run separately from Vitest.

@@ -29,7 +29,11 @@ A full-stack, role-based event-ticket booking application built for the Incubyte
 
 In **My Bookings**, filter by Upcoming, Past or Cancelled. Confirmed combines the first two groups. Download PDF checks the signed-in account’s latest booking status before creating a pass locally. The PDF includes the full booking reference and UTC start time. Dashboard dates use the browser’s time zone. Previously saved PDFs remain on the device after cancellation, so check the current booking status before admitting a guest.
 
-Admins can add a plain-text description (up to 2,000 characters) and a public HTTPS poster URL (up to 2,048 characters). Clear a field to remove it. The viewer’s browser contacts the image host directly without a referrer. Use trusted hosts. Missing or unavailable images fall back to the default artwork. The dashboard refreshes inventory every minute while visible and on return. The server checks inventory at purchase time.
+Admins can add a plain-text description (up to 2,000 characters) and a public HTTPS poster URL (up to 2,048 characters). Use **Copy image address** on the image itself. Article links usually return HTML. The form previews the image and warns if it cannot load. A warning does not block saving an external URL.
+
+Alternatively, choose **Upload poster** to replace the link with a JPEG, PNG or WebP file up to 5 MiB. The browser converts it to a JPEG up to 60 KB before saving. The image travels with each event listing as a data URL in the existing poster field, so large catalogs should use hosted images to limit response sizes. Choose **Remove poster** and save to restore default artwork.
+
+For external posters, the viewer’s browser contacts the image host directly without a referrer. Use trusted hosts. Missing or unavailable images fall back to the default artwork. The dashboard refreshes inventory every minute while visible and on return. The server checks inventory at purchase time.
 
 ## Architecture
 
