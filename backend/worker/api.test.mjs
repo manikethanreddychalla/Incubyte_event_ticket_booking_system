@@ -98,6 +98,16 @@ test('Worker API against isolated D1', async (t) => {
     assert.equal((await call(path,admin,{posterUrl:'http://unsafe.test'},'PUT')).status,400);
     assert.equal((await ok(path,admin,{posterUrl:null},'PUT')).event.posterUrl,null);
   });
+  await t.test('small uploaded JPEGs persist with the event and reject unsafe or oversized data', async () => {
+    const posterUrl = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAACAAIDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAVAQEBAAAAAAAAAAAAAAAAAAAHCf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AGKmeY3/2Q==';
+    assert.equal((await call(path,token,{posterUrl},'PUT')).status,403);
+    await ok(path,admin,{posterUrl},'PUT');
+    assert.equal((await ok('events',token)).events[0].posterUrl,posterUrl);
+    for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:image/jpeg;base64,AAAA', posterUrl + 'A'.repeat(82000)]) {
+      assert.equal((await call(path,admin,{posterUrl:bad},'PUT')).status,400);
+    }
+    await ok(path,admin,{posterUrl:null},'PUT');
+  });
   await t.test('admin changes, filters and validation', async () => {
     assert.equal((await call('events', admin, data)).status, 409);
     assert.equal((await ok(path, admin, { name: 'Finals' }, 'PUT')).event.name, 'Finals');
