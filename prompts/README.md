@@ -23,7 +23,7 @@ prompts/
 | `hark-planning/2026-12-10.jsonl` | Hark (planning/review chat) | 2026-12-10 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-11.jsonl` | Hark (planning/review chat) | 2026-12-11 | Raw, byte-for-byte copy |
 | `hark-planning/2026-12-12.jsonl` | Hark (planning/review chat) | 2026-12-12 | Raw, byte-for-byte copy; refreshed before submission |
-| `chatgpt/share-links.md` | ChatGPT | — | Two candidate-provided links. Public access remains unverified. |
+| `chatgpt/share-links.md` | ChatGPT | — | The candidate confirmed the [second link](chatgpt/share-links.md) opens and reported the original link is inaccessible. |
 | `codex/*.jsonl` | Codex | — | Original Codex exports still needed |
 
 ## Hark sessions
