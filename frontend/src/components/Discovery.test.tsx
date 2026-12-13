@@ -47,3 +47,13 @@ it('shows details for sold out events without enabling a purchase', async () => 
   expect(dialog.getByText('Shilpakala Vedika')).toBeVisible();
   expect(dialog.queryByRole('button',{name:'Book tickets'})).toBeNull();
 });
+
+it('allows pausing rotation and routes the featured booking to the correct picker', async () => {
+  const {user} = show(anEvent(),anEvent());
+  const hero = within(await screen.findByRole('region',{name:'Featured events'}));
+  await user.click(hero.getByRole('button',{name:'Pause rotation'}));
+  expect(hero.getByRole('button',{name:'Resume rotation'})).toBeVisible();
+  await user.click(hero.getByRole('button',{name:'Next event'}));
+  await user.click(hero.getByRole('button',{name:'Book tickets'}));
+  expect(screen.getAllByLabelText('Tickets')[1]).toHaveFocus();
+});
