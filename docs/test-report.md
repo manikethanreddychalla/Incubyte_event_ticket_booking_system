@@ -1,3 +1,9 @@
+# Event discovery verification, 13 December 2026
+
+The new dashboard tests failed first at `98cfd30` and `e7d8c2d`. All eight passed with the implementation in `69a12dc`. Local Vitest ran 92/92 tests with 96.02% statement, 89.64% branch, 94.71% function and 97.48% line coverage. The frontend production build and one Express/SQLite Playwright customer journey passed.
+
+A local Chromium session with 20 seeded events and one additional event verified that document width matched the viewport at 320, 390 and 1440 pixels. See the [desktop capture](screenshots/discovery.png) for sample photography and automatic artwork side by side. No production release was made for this change.
+
 # Assessment verification, 12 December 2026
 
 The [fresh checkout run at 06b8ecf](https://github.com/manikethanreddychalla/Incubyte_event_ticket_booking_system/actions/runs/49021556870) passed, including the Express browser journey. Local builds and Worker type checking passed. Local coverage runs produced these results.
