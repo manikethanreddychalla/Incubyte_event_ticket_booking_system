@@ -30,17 +30,20 @@ it.each(['SPORTS', 'THEATRE', 'CONFERENCE', 'CONCERT'])(
   },
 );
 
-it('cycles featured events and opens a labelled animated preview', async () => {
+it('cycles featured events and opens static details without previews', async () => {
   const { user } = show(anEvent({ name: 'First' }), anEvent({ name: 'Second' }));
   const hero = within(await screen.findByRole('region', { name: 'Featured events' }));
   expect(hero.getByText('First')).toBeVisible();
   await user.click(hero.getByRole('button', { name: 'Next event' }));
   expect(hero.getByText('Second')).toBeVisible();
-  await user.click(hero.getByRole('button', { name: 'Watch preview' }));
-  const preview = await screen.findByRole('dialog', { name: 'Second' });
-  expect(preview).toHaveTextContent('Animated preview');
+  expect(screen.queryByText(/watch preview/i)).toBeNull();
+  await user.click(hero.getByRole('button', { name: 'Event details' }));
+  const details = await screen.findByRole('dialog', { name: 'Second' });
+  expect(details).toHaveTextContent('Shilpakala Vedika');
+  expect(details.querySelector('svg, video, iframe')).toBeNull();
+  expect(details).not.toHaveTextContent(/preview/i);
   await user.keyboard('{Escape}');
-  expect(preview).not.toBeInTheDocument();
+  expect(details).not.toBeInTheDocument();
 });
 
 it('shows details for sold out events without enabling a purchase', async () => {
@@ -59,4 +62,9 @@ it('allows pausing rotation and routes the featured booking to the correct picke
   await user.click(hero.getByRole('button', { name: 'Next event' }));
   await user.click(hero.getByRole('button', { name: 'Book tickets' }));
   expect(screen.getAllByLabelText('Tickets')[1]).toHaveFocus();
+});
+
+it('keeps internal codes off customer event cards', async () => {
+  show(anEvent({ code: 'DEMO-04' }));
+  expect(await screen.findByRole('article')).not.toHaveTextContent('DEMO-04');
 });
