@@ -86,6 +86,20 @@ npm run test:coverage
 
 The backend's `pretest` script migrates its separate `prisma/test.db`; its coverage command reads `backend/.env.test`, so run `npm test` before `npm run test:coverage` on a new checkout. The frontend uses MSW to stub network responses in tests. A GitHub Actions workflow in `.github/workflows/assessment-check.yml` is provided to exercise a fresh checkout and both suites. **Actual execution evidence:** [test report](docs/test-report.md). Results that have not run must not be counted as passing.
 
+### Optional sample events
+
+From `backend/` after migrations, choose the command for the intended database. The remote command writes to production.
+
+```bash
+# Local Prisma SQLite
+node worker/sample-events.mjs sqlite | npx prisma db execute --stdin --schema prisma/schema.prisma
+
+# Cloudflare D1
+npx wrangler d1 execute eventora-db --remote --command "$(node worker/sample-events.mjs d1)"
+```
+
+The script inserts 20 fictional events, five per category, scheduled 3–60 days from generation. Search for “Midnight Radio” to compare two concerts. Codes DEMO-01 through DEMO-20 and stable IDs prevent duplicates. Reruns skip existing IDs or codes, preserving dates, edits and inventory. They can recreate deleted samples. Use the admin dashboard to reschedule expired events. The script creates no users or bookings.
+
 ## Cloudflare deployment
 
 [Open EVENTORA](https://incubyte-event-ticket-booking-system.manikethanreddychalla20.workers.dev) · [API health](https://eventora-api.manikethanreddychalla20.workers.dev/api/health) · [Test report](docs/test-report.md)
